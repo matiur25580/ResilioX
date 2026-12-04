@@ -67,3 +67,37 @@
 @media(max-width:760px){.recovery-runbook-row{grid-template-columns:1fr}.recovery-runbook-controls{justify-content:flex-start}.recovery-complete-form{grid-template-columns:1fr}.recovery-complete-form h4{grid-column:auto}.recovery-actions{width:100%}.recovery-actions button{flex:1}}
 
 .recovery-readiness-warning{margin-top:8px;padding:7px 9px;border-radius:6px;background:#fff8e9;color:#9b6b22;font-size:10px;line-height:1.4}
+
+/* Milestone 11 — third-party resilience workspace */
+.supplier-card{padding:18px;margin-top:14px}
+.supplier-actions,.supplier-record-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.supplier-card .panel-heading h3{font:700 16px Manrope,sans-serif;margin:5px 0;color:#26364a}
+.supplier-card .panel-heading p{font-size:11px;color:#7b899b;margin:0}
+.supplier-subform{margin:14px 0;padding:15px;border:1px solid #e3eaf2;border-radius:9px;background:#f8fafd}
+.supplier-subform h4,.supplier-records h4{margin:0 0 12px;font:700 12px Manrope,sans-serif;color:#34465d}
+.supplier-subform .primary-btn{margin-top:12px}
+.supplier-records{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+.supplier-record{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #edf0f4}
+.supplier-record>div{min-width:0;display:grid;gap:5px}
+.supplier-record strong{font-size:11px;color:#35465b;overflow-wrap:anywhere}
+.supplier-record span,.supplier-record small{font-size:10px;color:#7d8b9d;line-height:1.5;overflow-wrap:anywhere}
+.supplier-record-actions{margin-top:7px}
+.supplier-exposure{padding:18px;margin-top:16px}
+.supplier-page .continuity-metrics{margin-bottom:16px}
+.supplier-page select[multiple]{min-height:90px}
+@media(max-width:760px){.supplier-records{grid-template-columns:1fr}.supplier-actions{width:100%}.supplier-actions button{flex:1}.supplier-record{gap:7px}}
+
+/* Supplier workspace accessibility refinements */
+.supplier-page button:focus-visible,.supplier-page input:focus-visible,.supplier-page select:focus-visible,.supplier-page textarea:focus-visible{outline:3px solid #315fa8;outline-offset:2px}
+.supplier-score-guide,.supplier-field-help{display:block;color:#64748b;font-size:12px;line-height:1.6}
+.supplier-score-guide{margin:-4px 0 12px}
+.supplier-field-help{font-weight:400}
+@media(prefers-reduced-motion:reduce){.supplier-page *{scroll-behavior:auto!important;transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important}}
+
+/* Supplier contrast and status readability adjustments. */
+.supplier-card .panel-heading p,.supplier-record span,.supplier-record small,.supplier-score-guide,.supplier-field-help{color:#46566b}
+.supplier-page .incident-state{color:#45566c}
+.supplier-page .success-notice{color:#24634f}
+.supplier-page .error-notice{color:#8f3030}
+.supplier-page button:focus-visible,.supplier-page input:focus-visible,.supplier-page select:focus-visible,.supplier-page textarea:focus-visible{outline:3px solid #1d4f91;outline-offset:3px;box-shadow:0 0 0 2px #fff}
+@media(max-width:480px){.supplier-page .continuity-intro>.primary-btn{width:100%}.supplier-page .supplier-actions{display:grid;grid-template-columns:1fr 1fr}.supplier-page .supplier-record{flex-direction:column}.supplier-page .supplier-record>span{align-self:flex-start}}
