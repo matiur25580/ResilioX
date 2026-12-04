@@ -407,8 +407,8 @@ A feature is not complete solely because it compiles. Acceptance includes:
 | 08 | Business continuity management | Merged to `main` (PR #11); CI passed |
 | 09 | Incident and crisis management | Merged to `main` (PR #12); API quality gates passed |
 | 10 | Disaster recovery orchestration | Implementation in draft PR; CI/review and release acceptance pending |
-| 11 | Third-party resilience | Planned |
-| 12 | Scenario simulation | Planned |
+| 11 | Third-party resilience | Integrated into `main` (PR #29) |
+| 12 | Scenario simulation | Implemented on integration branch; draft PR pending validation |
 | 13 | Governance, evidence and audit | Planned |
 | 14 | Analytics and executive reporting | Planned |
 | 15 | Notifications and real-time collaboration | Planned |
@@ -422,7 +422,7 @@ See [the detailed roadmap](docs/roadmap.md), the [Milestone 09 incident-manageme
 
 - The application is a resilience planning and coordination system, not a SIEM, NMS or real-time outage detector.
 - The current incident module provides core declaration, severity, lifecycle, timeline and task coordination. Live paging integrations, responder-roster acknowledgements, automated service-impact correlation and crisis communications orchestration remain future enhancements.
-- Supplier register, contractual recovery commitments and evidence-backed supplier assessment are delivered in Milestone 11. Scenario simulation remains a future milestone. Disaster recovery runbooks, independent approval, rehearsal simulations, validation evidence and responsive workspace UI are available; no infrastructure execution or automated failover is performed.
+- Supplier register, contractual recovery commitments and evidence-backed supplier assessment are delivered in Milestone 11. Scenario simulation is available on its integration branch as deterministic, planning-only impact analysis; it does not execute recovery or predict outage probability. Disaster recovery runbooks, independent approval, rehearsal simulations, validation evidence and responsive workspace UI are available; no infrastructure execution or automated failover is performed.
 - Control effectiveness is a human-assessed value supported by evidence, not proof of automated control operation.
 - Exercise records are entered by authorized users; no external exercise platform is connected.
 - No regulatory certification, independent penetration test or production SLA is claimed.
