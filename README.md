@@ -422,7 +422,7 @@ See [the detailed roadmap](docs/roadmap.md), the [Milestone 09 incident-manageme
 
 - The application is a resilience planning and coordination system, not a SIEM, NMS or real-time outage detector.
 - The current incident module provides core declaration, severity, lifecycle, timeline and task coordination. Live paging integrations, responder-roster acknowledgements, automated service-impact correlation and crisis communications orchestration remain future enhancements.
-- Supplier scoring and scenario simulation remain future milestones. Disaster recovery runbooks, independent approval, rehearsal simulations, validation evidence and responsive workspace UI are implemented in a draft PR; no infrastructure execution or automated failover is available.
+- Supplier register, contractual recovery commitments and evidence-backed supplier assessment are delivered in Milestone 11. Scenario simulation remains a future milestone. Disaster recovery runbooks, independent approval, rehearsal simulations, validation evidence and responsive workspace UI are available; no infrastructure execution or automated failover is performed.
 - Control effectiveness is a human-assessed value supported by evidence, not proof of automated control operation.
 - Exercise records are entered by authorized users; no external exercise platform is connected.
 - No regulatory certification, independent penetration test or production SLA is claimed.
