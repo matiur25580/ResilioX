@@ -31,7 +31,8 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 
 ## Verification and release gates
 - Unit tests cover verified-edge propagation, non-verified-edge exclusion, deterministic output, criticality prioritization and input bounds.
-- API integration coverage for all roles, tenant isolation and audit persistence remains required before release.
-- UI/browser workflow and manual accessibility review remain release gates.
+- API integration coverage now exercises OWNER, ADMIN, RESILIENCE_MANAGER, ANALYST and VIEWER permissions, cross-tenant target rejection and tenant-scoped run history.
+- The authenticated Chromium browser workflow exercises navigation, tenant target selection, simulation submission, impact results, run history, accessible form labels and a narrow mobile viewport.
+- Manual accessibility/assistive-technology review, large-graph performance testing and independent risk-owner/code-security review remain release gates.
 - CI must validate Prisma, run all tests, type-check, build, run dependency audit and CodeQL on the final PR head.
 - This milestone does not claim production readiness, predictive accuracy, regulatory compliance or live recovery capability.
