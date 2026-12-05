@@ -19,7 +19,7 @@ All endpoints are under /api/v1/scenarios:
 - GET /runs — latest 50 tenant-scoped simulation records.
 - POST /runs — create a simulation from a tenant-owned root node.
 
-Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE), durationHours (integer 1–720), optional notes (max 2,000 chars). Organization is always derived from the authenticated membership, never from client input.
+Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE), durationHours (integer 1–720), optional notes (max 2,000 chars). The API enforces the target type for each template: service outage → BUSINESS_SERVICE; supplier disruption → SUPPLIER; application degradation → APPLICATION; technology asset loss → TECHNOLOGY_ASSET. Organization is always derived from the authenticated membership, never from client input.
 
 ## Calculation model and limitations
 - The engine respects dependency direction: business-service scenarios traverse source-to-target dependencies, while component, process, application, asset and supplier disruptions trace incoming dependents in reverse. Only VERIFIED relationships are traversed; undocumented relationships are not inferred.
@@ -27,7 +27,7 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 - Only approved continuity-plan RTO values are surfaced. RTO is an objective recorded in a plan, not measured recovery performance.
 - Graph and output snapshots preserve the evidence basis at run time; later dependency changes do not rewrite old runs.
 - The graph traversal is bounded to 500 visited nodes per simulation. High-fan-out traversal stops enqueueing once the cap is reached.
-- The CI benchmark script exercises 1,000, 10,000 and 50,000 verified dependency edges, reports median/p95 runtime, peak observed per-run heap growth and post-GC retained heap delta, and verifies the 500-node result ceiling. Measurements are environment-specific diagnostics, not universal latency SLOs or proof of production-scale capacity.
+- The CI benchmark script exercises 1,000, 10,000 and 50,000 verified dependency edges, reports median/p95 runtime, post-calculation observed heap growth and post-GC retained heap delta, and verifies the 500-node result ceiling. Measurements are environment-specific diagnostics, not universal latency SLOs or proof of production-scale capacity.
 - No cloud, network, database, identity, DNS, infrastructure, failover, restore, paging or notification action is executed.
 
 ## Verification and release gates
