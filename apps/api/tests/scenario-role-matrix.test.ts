@@ -64,6 +64,37 @@ describe('scenario simulation tenant role matrix', () => {
       ]);
       serviceIds = [service.id, foreignService.id];
 
+      // Exercise PostgreSQL RepeatableRead against a real concurrent writer.
+      // Barriers make the ordering deterministic: the transaction establishes
+      // its snapshot before the independent update commits, then reads again.
+      let signalSnapshotRead!: () => void;
+      let signalWriterFinished!: () => void;
+      const snapshotRead = new Promise<void>(resolve => { signalSnapshotRead = resolve; });
+      const writerFinished = new Promise<void>(resolve => { signalWriterFinished = resolve; });
+      const originalServiceName = service.name;
+      const snapshotTransaction = prisma.$transaction(async tx => {
+        const firstRead = await tx.businessService.findUnique({ where: { id: service.id }, select: { name: true } });
+        signalSnapshotRead();
+        await writerFinished;
+        const secondRead = await tx.businessService.findUnique({ where: { id: service.id }, select: { name: true } });
+        return { firstRead, secondRead };
+      }, { isolationLevel: 'RepeatableRead', timeout: 10000 });
+      await snapshotRead;
+      let concurrentWriterError: unknown;
+      try {
+        await prisma.businessService.update({ where: { id: service.id }, data: { name: `Updated during snapshot ${suffix}` } });
+      } catch (error) {
+        concurrentWriterError = error;
+      } finally {
+        signalWriterFinished();
+      }
+      const snapshotReads = await snapshotTransaction;
+      if (concurrentWriterError) throw concurrentWriterError;
+      expect(snapshotReads.firstRead?.name).toBe(originalServiceName);
+      expect(snapshotReads.secondRead?.name).toBe(originalServiceName);
+      expect((await prisma.businessService.findUnique({ where: { id: service.id }, select: { name: true } }))?.name)
+        .toBe(`Updated during snapshot ${suffix}`);
+
       const createRun = (token: string, rootId: string) => request(app)
         .post('/api/v1/scenarios/runs')
         .set('Authorization', `Bearer ${token}`)
