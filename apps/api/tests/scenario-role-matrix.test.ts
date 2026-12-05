@@ -69,6 +69,13 @@ describe('scenario simulation tenant role matrix', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({ templateId: 'service-outage', rootType: 'BUSINESS_SERVICE', rootId, severity: 'UNAVAILABLE', durationHours: 8 });
 
+      const transactionOptions: unknown[] = [];
+      const installScenarioTransactionMock = () => vi.spyOn(prisma, '$transaction').mockImplementation((async (operation: unknown, options?: unknown) => {
+        transactionOptions.push(options);
+        return (operation as (tx: typeof prisma) => Promise<unknown>)(prisma);
+      }) as never);
+      installScenarioTransactionMock();
+
       expect((await request(app).get('/api/v1/scenarios/runs')).status).toBe(401);
       const supportedTemplateTargets = [
         ['service-outage', 'BUSINESS_SERVICE'],
@@ -124,6 +131,7 @@ describe('scenario simulation tenant role matrix', () => {
       // The aggregate budget must also stop when several individually valid
       // categories exceed the limit together, not only when the first category does.
       vi.restoreAllMocks();
+      installScenarioTransactionMock();
       const serviceBudgetProbe = vi.spyOn(prisma.businessService, 'findMany').mockResolvedValue(
         Array.from({ length: 3000 }, (_, index) => ({ id: `service-${index}`, name: 'Service', criticality: 'MEDIUM' })) as never,
       );
@@ -147,6 +155,7 @@ describe('scenario simulation tenant role matrix', () => {
       // The exact aggregate boundary is valid; later categories receive only
       // the remaining one-row sentinel budget and empty results.
       vi.restoreAllMocks();
+      installScenarioTransactionMock();
       const exactServices = vi.spyOn(prisma.businessService, 'findMany').mockResolvedValue(
         Array.from({ length: 3000 }, (_, index) => ({ id: index === 0 ? service.id : `boundary-service-${index}`, name: 'Service', criticality: 'MEDIUM' })) as never,
       );
@@ -165,6 +174,8 @@ describe('scenario simulation tenant role matrix', () => {
       expect(exactServices).toHaveBeenCalledWith(expect.objectContaining({ take: 5001 }));
       expect(exactProcesses).toHaveBeenCalledWith(expect.objectContaining({ take: 2001 }));
       expect(exactRemaining.every(spy => spy.mock.calls.length === 1 && spy.mock.calls[0]?.[0]?.take === 1)).toBe(true);
+      expect(transactionOptions.length).toBeGreaterThan(0);
+      expect(transactionOptions.every(option => JSON.stringify(option) === JSON.stringify({ isolationLevel: 'RepeatableRead', timeout: 10000 }))).toBe(true);
 
     } finally {
       vi.restoreAllMocks();
