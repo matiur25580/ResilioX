@@ -14,6 +14,13 @@ type ScenarioResult = {
 };
 type ScenarioRun = { id: string; createdAt: string; templateId: string; notes: string | null; result: ScenarioResult };
 
+const templateRootTypes: Record<Template['id'], NodeType> = {
+  'service-outage': 'BUSINESS_SERVICE',
+  'supplier-disruption': 'SUPPLIER',
+  'application-degradation': 'APPLICATION',
+  'technology-asset-loss': 'TECHNOLOGY_ASSET',
+};
+
 export function ScenarioPage({ token }: { token: string }) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [nodes, setNodes] = useState<ScenarioNode[]>([]);
@@ -58,12 +65,12 @@ export function ScenarioPage({ token }: { token: string }) {
       <section className="panel scenario-form-panel">
         <div className="panel-heading"><div><h3>Scenario configuration</h3><p>Define a disruption and evaluate its recorded dependency footprint.</p></div><span className="mini-icon"><Activity size={17}/></span></div>
         <div className="scenario-template-grid">
-          {templates.map(item => <button type="button" key={item.id} className={templateId === item.id ? 'scenario-template selected' : 'scenario-template'} aria-pressed={templateId === item.id} onClick={() => { setTemplateId(item.id); setSeverity(item.defaultSeverity); setDurationHours(item.recommendedDurationHours); }}>
+          {templates.map(item => <button type="button" key={item.id} className={templateId === item.id ? 'scenario-template selected' : 'scenario-template'} aria-pressed={templateId === item.id} onClick={() => { setTemplateId(item.id); setRootType(templateRootTypes[item.id]); setRootId(''); setSeverity(item.defaultSeverity); setDurationHours(item.recommendedDurationHours); }}>
             <strong>{item.name}</strong><span>{item.description}</span><small>{item.category.replace('_', ' ')}</small>
           </button>)}
         </div>
         <form className="scenario-form" onSubmit={submit}>
-          <label>Disruption target type<select value={rootType} onChange={e => { setRootType(e.target.value as NodeType); setRootId(''); }}><option value="BUSINESS_SERVICE">Business service</option><option value="BUSINESS_PROCESS">Business process</option><option value="APPLICATION">Application</option><option value="TECHNOLOGY_ASSET">Technology asset</option><option value="SUPPLIER">Supplier</option></select></label>
+          <label>Disruption target type<select value={rootType} disabled><option value="BUSINESS_SERVICE">Business service</option><option value="APPLICATION">Application</option><option value="TECHNOLOGY_ASSET">Technology asset</option><option value="SUPPLIER">Supplier</option></select></label>
           <label>Target record<select required value={rootId} onChange={e => setRootId(e.target.value)}><option value="">Select a tenant record</option>{filteredNodes.map(node => <option key={node.id} value={node.id}>{node.name}{node.criticality ? ' · ' + node.criticality : ''}</option>)}</select></label>
           <div className="scenario-fields">
             <label>Disruption severity<select value={severity} onChange={e => setSeverity(e.target.value as 'DEGRADED' | 'UNAVAILABLE')}><option value="DEGRADED">Degraded</option><option value="UNAVAILABLE">Unavailable</option></select></label>
