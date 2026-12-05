@@ -67,7 +67,7 @@ try {
   await page.getByLabel('Scenario notes (optional)').fill('Browser-verified scenario simulation for the tenant-owned critical service.');
   await page.getByRole('button', { name: 'Run scenario simulation' }).click();
   await page.getByRole('heading', { name: 'Impact analysis' }).waitFor();
-  await page.locator('.scenario-results tbody tr').getByText(serviceName, { exact: true }).waitFor();
+  await page.locator('.scenario-results tbody tr strong').filter({ hasText: serviceName }).waitFor();
   await page.getByText('1 services impacted').waitFor();
   await page.getByRole('heading', { name: 'Simulation history' }).waitFor();
   await page.locator('.scenario-run-list').getByRole('button', { name: /Critical service outage/ }).waitFor();
