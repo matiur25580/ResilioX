@@ -48,6 +48,15 @@ scenarioRouter.post('/runs', requirePermission('continuity:write'), async (req, 
     severity: z.enum(['DEGRADED', 'UNAVAILABLE']), durationHours: z.number().int().min(1).max(720),
     notes: z.string().trim().max(2000).optional(),
   }).parse(req.body);
+  const expectedRootTypeByTemplate = {
+    'service-outage': 'BUSINESS_SERVICE',
+    'supplier-disruption': 'SUPPLIER',
+    'application-degradation': 'APPLICATION',
+    'technology-asset-loss': 'TECHNOLOGY_ASSET',
+  } as const;
+  if (input.rootType !== expectedRootTypeByTemplate[input.templateId]) {
+    throw new AppError(400, 'SCENARIO_TEMPLATE_TARGET_MISMATCH', 'The selected target type is not supported by this scenario template.');
+  }
   const organizationId = req.auth!.organizationId;
   const rootRecord = await tenantNode(organizationId, input.rootType, input.rootId);
   if (!rootRecord) throw new AppError(404, 'SCENARIO_NODE_NOT_FOUND', 'The selected scenario target was not found in this workspace.');
