@@ -118,7 +118,7 @@ describe('scenario simulation tenant role matrix', () => {
       const oversized = await createRun(owner.token, service.id);
       expect(oversized.status).toBe(413);
       expect(oversized.body.error.code).toBe('SCENARIO_GRAPH_LIMIT_EXCEEDED');
-      expect(oversizedProbe).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true }, take: 5001 }));
+      expect(oversizedProbe).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true, name: true, criticality: true }, take: 5001 }));
       expect(fullGraphReadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
 
     } finally {
