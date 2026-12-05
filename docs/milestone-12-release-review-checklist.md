@@ -88,13 +88,15 @@ These are synthetic, single-process CI diagnostics, not representative tenant wo
 
 ### Consistent database snapshot — final-head CI #289
 
-Verified implementation commit: `49f00a44bca867e67966fabf7afcbc471268a5d8`
+Verified implementation commit: `018a964bbb2349bee26ffee051ab0286614faa35`
 
 - [x] Scenario target validation, all bounded graph reads, deterministic calculation inputs and immutable audit-event creation execute within one Prisma interactive transaction using PostgreSQL `RepeatableRead` isolation and a 10-second transaction timeout.
 - [x] API tests assert the transaction isolation and timeout options while retaining the existing role, tenant-isolation, graph-limit and boundary coverage.
 - [x] CI [run #289](https://github.com/matiur25580/ResilioX/actions/runs/47484200299) — successful: dependency audit, Prisma validation, migrations, type check, API tests, build, synthetic benchmark and authenticated supplier/Scenario Lab browser workflows.
 - [x] CodeQL [run #200](https://github.com/matiur25580/ResilioX/actions/runs/47484200438) — successful TypeScript analysis.
-- [ ] Add a deterministic PostgreSQL concurrency integration test that demonstrates concurrent graph updates cannot produce a mixed-snapshot simulation; the current test verifies transaction configuration through a mocked Prisma transaction callback, not the database isolation behavior under a concurrent writer.
+- [x] Deterministic PostgreSQL integration test: a RepeatableRead transaction reads a business-service row, waits at a synchronization barrier while a separate client commits an update, then reads again. Both transaction reads must return the original value; a fresh read must return the updated value. The test uses explicit barriers, not timing sleeps.
+- [x] CI [run #291](https://github.com/matiur25580/ResilioX/actions/runs/47492039700) — successful on this implementation; API tests, type check, build, benchmark and authenticated browser workflows passed.
+- [x] CodeQL [run #202](https://github.com/matiur25580/ResilioX/actions/runs/47492039703) — successful TypeScript analysis.
 
 ## Release decision
 
