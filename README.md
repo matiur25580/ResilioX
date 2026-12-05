@@ -71,7 +71,7 @@ ResilioX brings those records into a shared service-centric model. It emphasizes
 | Incident & crisis management | Tenant-scoped incident register, SEV-1–SEV-4 classification, guarded lifecycle, commander ownership, timeline, response tasks and audit events | Merged in PR #12; API quality gates passed |
 | Disaster recovery | Orchestrated runbooks and gated execution | Planned |
 | Third-party resilience | Supplier assessments and concentration analytics | Planned |
-| Scenario simulation | Reproducible disruption and recovery-priority modelling | Planned |
+| Scenario simulation | Four template-driven, tenant-scoped planning scenarios; verified-edge impact propagation; explainable service prioritization; versioned run history | Implemented on integration branch; draft PR #30 pending validation |
 | Governance & reporting | Evidence register, policy mapping and exportable executive reports | Planned |
 | Notifications & collaboration | Delivery preferences and real-time collaboration | Planned |
 
@@ -287,6 +287,7 @@ All endpoints are under `/api/v1`. Protected endpoints require an authenticated 
 | Risk | `GET /risks`, `GET /risks/summary`, `POST /risks`, control and treatment lifecycle routes |
 | Continuity | `GET /continuity`, `GET /continuity/summary`, `GET /continuity/services`, `POST /continuity`, plan submit/approve/retire, exercise and action routes |
 | Incidents | `GET /incidents`, `GET /incidents/summary`, `POST /incidents`, lifecycle and severity PATCH routes, timeline event and response-task routes |
+| Scenario simulation | `GET /scenarios/templates`, `GET /scenarios/runs`, `POST /scenarios/runs` (requires `continuity:write` for creation) |
 
 For request schemas and error semantics, inspect the route modules and [API Guidelines](docs/api-guidelines.md). An interactive OpenAPI explorer is a future enhancement, not currently claimed as shipped.
 
@@ -408,7 +409,7 @@ A feature is not complete solely because it compiles. Acceptance includes:
 | 09 | Incident and crisis management | Merged to `main` (PR #12); API quality gates passed |
 | 10 | Disaster recovery orchestration | Implementation in draft PR; CI/review and release acceptance pending |
 | 11 | Third-party resilience | Integrated into `main` (PR #29) |
-| 12 | Scenario simulation | Implemented on integration branch; draft PR pending validation |
+| 12 | Scenario simulation | Implemented on integration branch (PR #30); CI and independent review pending |
 | 13 | Governance, evidence and audit | Planned |
 | 14 | Analytics and executive reporting | Planned |
 | 15 | Notifications and real-time collaboration | Planned |
@@ -417,6 +418,14 @@ A feature is not complete solely because it compiles. Acceptance includes:
 | 18 | Documentation, demo and release readiness | Planned |
 
 See [the detailed roadmap](docs/roadmap.md), the [Milestone 09 incident-management specification](docs/milestone-09.md) and the [Milestone 10 disaster-recovery specification](docs/milestone-10.md).
+
+## Scenario simulation (Milestone 12)
+
+The Scenario Lab provides four planning templates: critical service outage, critical supplier disruption, application degradation and technology asset loss. The selected template constrains the permitted target type. Calculations traverse only tenant-owned, verified dependency relationships and stop at a 500-node ceiling; the run records its model version, assumptions and a bounded graph snapshot for later inspection.
+
+Service priority is a deterministic heuristic based on criticality, dependency depth, severity and scenario duration. Approved continuity-plan RTO values are displayed as objectives, not predicted recovery times. Scenario runs are retained in tenant-scoped audit history. The feature is decision support only: it does not predict outage probability, ingest live telemetry or execute failover, restore, paging or infrastructure changes.
+
+The Scenario Lab is implemented on the Milestone 12 integration branch in [PR #30](https://github.com/matiur25580/ResilioX/pull/30); it is not yet merged to `main` or released.
 
 ## Known boundaries
 
