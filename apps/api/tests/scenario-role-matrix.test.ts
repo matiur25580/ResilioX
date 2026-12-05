@@ -1,0 +1,101 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { randomUUID } from 'node:crypto';
+import { app } from '../src/app.js';
+import { prisma } from '../src/lib/prisma.js';
+
+type Account = { userId: string; organizationId: string; slug: string; email: string; password: string; token: string };
+
+async function register(label: string, suffix: string): Promise<Account> {
+  const email = `scenario-matrix-${label}-${suffix}@example.test`;
+  const password = 'Scenario-matrix-password-2026!';
+  const response = await request(app).post('/api/v1/auth/register').send({
+    email, password, displayName: `Scenario ${label}`,
+    organizationName: `Scenario matrix ${label} ${suffix}`,
+    organizationSlug: `scenario-matrix-${label}-${suffix}`,
+  });
+  expect(response.status).toBe(201);
+  return {
+    userId: response.body.data.user.id,
+    organizationId: response.body.data.organization.id,
+    slug: response.body.data.organization.slug,
+    email, password, token: response.body.data.accessToken,
+  };
+}
+
+async function joinAs(account: Account, organizationId: string, organizationSlug: string, role: 'ADMIN' | 'RESILIENCE_MANAGER' | 'ANALYST' | 'VIEWER') {
+  await prisma.membership.create({
+    data: { userId: account.userId, organizationId, role, status: 'ACTIVE', joinedAt: new Date() },
+  });
+  const login = await request(app).post('/api/v1/auth/login').send({
+    email: account.email, password: account.password, organizationSlug,
+  });
+  expect(login.status).toBe(200);
+  return login.body.data.accessToken as string;
+}
+
+describe('scenario simulation tenant role matrix', () => {
+  it('allows only continuity writers to create runs while every member reads only their tenant history', async () => {
+    const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
+    const accounts: Account[] = [];
+    let serviceIds: string[] = [];
+    try {
+      const owner = await register('owner', suffix); accounts.push(owner);
+      const foreign = await register('foreign', suffix); accounts.push(foreign);
+      const admin = await register('admin', suffix); accounts.push(admin);
+      const manager = await register('manager', suffix); accounts.push(manager);
+      const analyst = await register('analyst', suffix); accounts.push(analyst);
+      const viewer = await register('viewer', suffix); accounts.push(viewer);
+
+      const [adminToken, managerToken, analystToken, viewerToken] = await Promise.all([
+        joinAs(admin, owner.organizationId, owner.slug, 'ADMIN'),
+        joinAs(manager, owner.organizationId, owner.slug, 'RESILIENCE_MANAGER'),
+        joinAs(analyst, owner.organizationId, owner.slug, 'ANALYST'),
+        joinAs(viewer, owner.organizationId, owner.slug, 'VIEWER'),
+      ]);
+
+      const [service, foreignService] = await Promise.all([
+        prisma.businessService.create({
+          data: { organizationId: owner.organizationId, name: `Scenario matrix service ${suffix}`, criticality: 'CRITICAL', status: 'ACTIVE' },
+        }),
+        prisma.businessService.create({
+          data: { organizationId: foreign.organizationId, name: `Foreign scenario service ${suffix}`, status: 'ACTIVE' },
+        }),
+      ]);
+      serviceIds = [service.id, foreignService.id];
+
+      const createRun = (token: string, rootId: string) => request(app)
+        .post('/api/v1/scenarios/runs')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ templateId: 'service-outage', rootType: 'BUSINESS_SERVICE', rootId, severity: 'UNAVAILABLE', durationHours: 8 });
+
+      expect((await request(app).get('/api/v1/scenarios/runs')).status).toBe(401);
+      expect((await createRun(owner.token, service.id)).status).toBe(201);
+      expect((await createRun(adminToken, service.id)).status).toBe(201);
+      expect((await createRun(managerToken, service.id)).status).toBe(201);
+      expect((await createRun(analystToken, service.id)).status).toBe(403);
+      expect((await createRun(viewerToken, service.id)).status).toBe(403);
+      expect((await createRun(owner.token, foreignService.id)).status).toBe(404);
+
+      for (const token of [owner.token, adminToken, managerToken, analystToken, viewerToken]) {
+        const history = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${token}`);
+        expect(history.status).toBe(200);
+        expect(history.body.data).toHaveLength(3);
+      }
+      const foreignHistory = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${foreign.token}`);
+      expect(foreignHistory.status).toBe(200);
+      expect(foreignHistory.body.data).toHaveLength(0);
+    } finally {
+      const organizationIds = accounts.map(account => account.organizationId);
+      const userIds = accounts.map(account => account.userId);
+      await prisma.auditEvent.deleteMany({ where: { organizationId: { in: organizationIds } } });
+      await prisma.businessService.deleteMany({ where: { id: { in: serviceIds } } });
+      await prisma.refreshSession.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.membership.deleteMany({ where: { organizationId: { in: organizationIds } } });
+      await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    }
+  }, 45000);
+});
+
+afterAll(async () => { await prisma.$disconnect(); });
