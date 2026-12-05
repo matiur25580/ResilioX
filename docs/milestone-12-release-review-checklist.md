@@ -64,12 +64,12 @@ Reviewer sign-off: _Name and date_
 
 ## 4. Automated evidence — final PR head
 
-Verified commit: `933634fb8a146d6f5fe498de994e4a4eb5435b98`
+Verified commit: `b40148e8f24df1c7e06d259cf2e4bf491afc837e`
 
-- [x] Final-head CI: [run #278](https://github.com/matiur25580/ResilioX/actions/runs/47479722447) — successful. API quality gates, production dependency audit, Prisma validation, migrations, type check, tests, build, scenario benchmark and authenticated Chromium workflows all completed successfully.
-- [x] Final-head CodeQL: [run #189](https://github.com/matiur25580/ResilioX/actions/runs/47479722427) — successful TypeScript analysis.
-- [x] Authenticated browser evidence: Scenario Lab workflow passed navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
-- [x] Synthetic benchmark output captured from CI #278: Node v22.23.5, Linux x64, 7 measured samples after 2 warmups; all cases returned 500 visited nodes.
+- [x] Latest-head CI: [run #280](https://github.com/matiur25580/ResilioX/actions/runs/47480006113) — successful on the verified commit above. API quality gates, dependency audit, Prisma validation, migrations, type check, tests, build, scenario benchmark, Chromium installation and authenticated browser workflows all completed successfully.
+- [x] Latest-head CodeQL: [run #190](https://github.com/matiur25580/ResilioX/actions/runs/47480006096) — successful TypeScript analysis.
+- [x] Authenticated browser evidence: latest-head Scenario Lab workflow passed; the workflow exercises navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
+- [x] Synthetic benchmark output captured from CI #278 on the preceding code commit; CI #280 reran the benchmark successfully on the latest documentation head. Node v22.23.5, Linux x64, 7 measured samples after 2 warmups; all cases returned 500 visited nodes.
 - [ ] Representative tenant-data benchmark with recorded environment and latency/memory measurements, if available; keep separate from synthetic CI measurements.
 - [ ] Manual accessibility/assistive-technology review and independent risk-owner/security review sign-offs.
 

@@ -59,12 +59,16 @@ The updated benchmark requires Node's `--expose-gc` flag, enabled by `npm run be
 
 ## Final-head automated evidence — 2026-12-05
 
-The current integration head `933634fb8a146d6f5fe498de994e4a4eb5435b98` passed both final-head workflows:
+The current PR head `b40148e8f24df1c7e06d259cf2e4bf491afc837e` passed both latest-head workflows:
 
-- [CI #278](https://github.com/matiur25580/ResilioX/actions/runs/47479722447) — successful. The API quality-gates job completed dependency audit, Prisma validation, migrations, type check, test suite, build, scenario benchmark, Chromium installation, authenticated supplier workflow and authenticated Scenario Lab workflow. The Scenario Lab browser workflow passed authenticated navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
-- [CodeQL #189](https://github.com/matiur25580/ResilioX/actions/runs/47479722427) — successful TypeScript analysis.
+- [CI #280](https://github.com/matiur25580/ResilioX/actions/runs/47480006113) — successful. Dependency audit, Prisma validation, migrations, type check, test suite, build, scenario benchmark, Chromium installation, authenticated supplier workflow and authenticated Scenario Lab browser workflow all completed successfully.
+- [CodeQL #190](https://github.com/matiur25580/ResilioX/actions/runs/47480006096) — successful TypeScript analysis.
 
-CI #278 benchmark environment: Node `v22.23.5`, Linux x64, 7 measured samples after 2 warmups, explicit GC enabled. Results:
+CI #280's authenticated Scenario Lab workflow completed successfully after exercising the browser workflow. CI #278 on the preceding code commit also recorded the synthetic benchmark measurements below; the current-head CI #280 independently reran the benchmark successfully.
+
+### Synthetic benchmark reference — CI #278
+
+Environment: Node `v22.23.5`, Linux x64, 7 measured samples after 2 warmups, explicit GC enabled.
 
 | Verified dependency edges | Input nodes | Visited per run | Median | p95 | Post-calculation observed heap growth | Retained heap delta after GC |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -74,7 +78,7 @@ CI #278 benchmark environment: Node `v22.23.5`, Linux x64, 7 measured samples af
 
 All cases respected the 500-node traversal limit. Observed heap growth is sampled immediately after calculation, not peak allocation or RSS; retained heap is measured after forced garbage collection. These synthetic measurements do not establish representative tenant-data performance, concurrency capacity or production SLOs.
 
-Automated final-head gates are therefore recorded as passed. Manual accessibility/assistive-technology review, independent risk-owner model review, independent security/code review and representative tenant-data benchmarking remain outstanding release gates. The PR remains Draft until those gates are completed.
+Automated latest-head gates are passed. Manual accessibility/assistive-technology review, independent risk-owner model review, independent security/code review and representative tenant-data benchmarking remain outstanding release gates. The PR remains Draft until those gates are completed.
 
 
 ## Template-target interaction
