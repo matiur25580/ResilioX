@@ -30,6 +30,15 @@ describe('scenario impact engine', () => {
     expect(result.affectedServices[0]?.id).toBe('critical');
     expect(result.affectedServices[0]?.rtoMinutes).toBe(60);
     expect(result.summary.affectedServiceCount).toBe(2);
+    expect(result.graphSnapshot.nodes.map(node => node.id)).toEqual(['supplier', 'app', 'critical', 'low']);
+    expect(result.graphSnapshot.edges.map(item => item.id).sort()).toEqual([
+      'app-supplier', 'critical-app', 'low-app',
+    ]);
+    expect(result.graphSnapshot.edges.every(item => item.status === 'VERIFIED')).toBe(true);
+    expect(result.graphSnapshot.edges.every(item =>
+      result.graphSnapshot.nodes.some(node => node.type === item.sourceType && node.id === item.sourceId)
+      && result.graphSnapshot.nodes.some(node => node.type === item.targetType && node.id === item.targetId),
+    )).toBe(true);
   });
 
   it('traces service dependencies outward for a service-outage scenario', () => {
