@@ -137,7 +137,7 @@ Detailed design: [Milestone 09 specification](milestone-09.md).
 - Approved versions are not edited in place; a new draft version is cloned.
 - Simulation evidence is operator-entered and does not prove live recovery capability.
 
-## 11 — Third-party resilience — implementation in progress ([specification](milestone-11.md))
+## 11 — Third-party resilience — integrated into main (PR #29) ([specification](milestone-11.md))
 **Delivered in this branch:** tenant-scoped supplier register, contract recovery commitments and service links, versioned risk assessments, evidence references, independent approval and verified dependency exposure summary.
 
 **Additional verification delivered:** two-tenant supplier isolation integration test and Chromium end-to-end supplier workflow (sign-in, supplier, contract, assessment, evidence and review submission).
@@ -153,7 +153,13 @@ Detailed design: [Milestone 09 specification](milestone-09.md).
 - Supplier relationships connect to business services.
 - Assessment history is preserved.
 
-## 12 — Scenario simulation
+## 12 — Scenario simulation — implementation in draft integration PR ([specification](milestone-12.md))
+**Delivered in this increment:** deterministic, tenant-scoped impact propagation over verified dependency edges, explainable priority scores, approved-plan RTO references and versioned point-in-time run history.
+
+**Verification added:** API role matrix across OWNER, ADMIN, RESILIENCE_MANAGER, ANALYST and VIEWER, cross-tenant target rejection, tenant-scoped history, plus an authenticated Chromium Scenario Lab workflow covering the simulation lifecycle and mobile layout.
+
+**Remaining acceptance:** manual accessibility/assistive-technology review, large-graph performance testing, risk-owner review of the heuristic model and independent code/security review.
+
 **Deliverables**
 - Scenario templates, assumptions and configurable disruptions.
 - Dependency-based impact propagation.
