@@ -70,6 +70,13 @@ describe('scenario simulation tenant role matrix', () => {
         .send({ templateId: 'service-outage', rootType: 'BUSINESS_SERVICE', rootId, severity: 'UNAVAILABLE', durationHours: 8 });
 
       expect((await request(app).get('/api/v1/scenarios/runs')).status).toBe(401);
+      const mismatchedTemplate = await request(app)
+        .post('/api/v1/scenarios/runs')
+        .set('Authorization', `Bearer ${owner.token}`)
+        .send({ templateId: 'supplier-disruption', rootType: 'BUSINESS_SERVICE', rootId: service.id, severity: 'UNAVAILABLE', durationHours: 8 });
+      expect(mismatchedTemplate.status).toBe(400);
+      expect(mismatchedTemplate.body.error.code).toBe('SCENARIO_TEMPLATE_TARGET_MISMATCH');
+
       expect((await createRun(owner.token, service.id)).status).toBe(201);
       expect((await createRun(adminToken, service.id)).status).toBe(201);
       expect((await createRun(managerToken, service.id)).status).toBe(201);
