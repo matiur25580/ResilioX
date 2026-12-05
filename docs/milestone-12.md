@@ -55,3 +55,8 @@ The original heap delta is a before/after `heapUsed` observation across repeated
 
 
 The updated benchmark requires Node's `--expose-gc` flag, enabled by `npm run benchmark:scenario`, to make retained-heap observations more repeatable. Its per-run observed heap growth is sampled immediately after calculation and is not a true peak-allocation profiler or RSS measurement.
+
+
+## Template-target interaction
+
+The Scenario Lab derives its target type from the selected template and disables manual target-type changes, matching the API validation contract. The authenticated browser workflow checks the four template-to-target mappings before running the service-outage scenario.
