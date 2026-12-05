@@ -52,6 +52,29 @@ describe('scenario impact engine', () => {
     expect(result.affectedServices.map(service => service.id)).toEqual(['critical']);
   });
 
+  it('terminates on verified dependency cycles and snapshots each traversed edge once', () => {
+    const root = { type: 'SUPPLIER', id: 'supplier', name: 'Cloud provider' };
+    const app = { type: 'APPLICATION', id: 'app', name: 'Payments app' };
+    const service = { type: 'BUSINESS_SERVICE', id: 'service', name: 'Payments', criticality: 'CRITICAL' };
+    const result = calculateScenarioImpact({
+      root,
+      nodes: [root, app, service],
+      edges: [
+        edge('APPLICATION', 'app', 'SUPPLIER', 'supplier'),
+        edge('BUSINESS_SERVICE', 'service', 'APPLICATION', 'app'),
+        edge('SUPPLIER', 'supplier', 'BUSINESS_SERVICE', 'service'),
+      ],
+      durationHours: 8,
+      severity: 'UNAVAILABLE',
+    });
+
+    expect(result.affectedNodes.map(node => node.id)).toEqual(['supplier', 'app', 'service']);
+    expect(result.graphSnapshot.edges.map(item => item.id)).toEqual([
+      'app-supplier', 'service-app', 'supplier-service',
+    ]);
+    expect(new Set(result.graphSnapshot.edges.map(item => item.id)).size).toBe(3);
+  });
+
   it('is deterministic for identical inputs', () => {
     const input = { root: nodes[0]!, nodes, edges, durationHours: 8, severity: 'DEGRADED' as const };
     expect(calculateScenarioImpact(input)).toEqual(calculateScenarioImpact(input));
