@@ -121,6 +121,29 @@ describe('scenario simulation tenant role matrix', () => {
       expect(oversizedProbe).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true, name: true, criticality: true }, take: 5001 }));
       expect(fullGraphReadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
 
+      // The aggregate budget must also stop when several individually valid
+      // categories exceed the limit together, not only when the first category does.
+      vi.restoreAllMocks();
+      const serviceBudgetProbe = vi.spyOn(prisma.businessService, 'findMany').mockResolvedValue(
+        Array.from({ length: 3000 }, (_, index) => ({ id: `service-${index}`, name: 'Service', criticality: 'MEDIUM' })) as never,
+      );
+      const processBudgetProbe = vi.spyOn(prisma.businessProcess, 'findMany').mockResolvedValue(
+        Array.from({ length: 2001 }, (_, index) => ({ id: `process-${index}`, name: 'Process' })) as never,
+      );
+      const laterCategorySpies = [
+        vi.spyOn(prisma.application, 'findMany'),
+        vi.spyOn(prisma.technologyAsset, 'findMany'),
+        vi.spyOn(prisma.supplier, 'findMany'),
+        vi.spyOn(prisma.dependency, 'findMany'),
+        vi.spyOn(prisma.continuityPlan, 'findMany'),
+      ];
+      const aggregateOversized = await createRun(owner.token, service.id);
+      expect(aggregateOversized.status).toBe(413);
+      expect(aggregateOversized.body.error.code).toBe('SCENARIO_GRAPH_LIMIT_EXCEEDED');
+      expect(serviceBudgetProbe).toHaveBeenCalledWith(expect.objectContaining({ take: 5001 }));
+      expect(processBudgetProbe).toHaveBeenCalledWith(expect.objectContaining({ take: 2001 }));
+      expect(laterCategorySpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
+
     } finally {
       vi.restoreAllMocks();
       const organizationIds = accounts.map(account => account.organizationId);
