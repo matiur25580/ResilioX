@@ -19,14 +19,17 @@ export function calculateScenarioImpact(input: {
   const reverseTraversal = input.root.type !== 'BUSINESS_SERVICE';
   for (const edge of input.edges) {
     if (edge.status !== 'VERIFIED') continue;
-    const from = reverseTraversal
-      ? nodeKey({ type: edge.targetType, id: edge.targetId })
-      : nodeKey({ type: edge.sourceType, id: edge.sourceId });
+    const sourceKey = nodeKey({ type: edge.sourceType, id: edge.sourceId });
+    const targetKey = nodeKey({ type: edge.targetType, id: edge.targetId });
+    // Ignore stale dependency records instead of traversing through missing graph nodes.
+    if (!byKey.has(sourceKey) || !byKey.has(targetKey)) continue;
+    const from = reverseTraversal ? targetKey : sourceKey;
     const outgoing = adjacency.get(from);
     if (outgoing) outgoing.push(edge);
     else adjacency.set(from, [edge]);
   }
   const rootKey = nodeKey(input.root);
+  const traversedEdges = new Set<GraphEdge>();
   const queue: Array<{ key: string; depth: number; path: string[] }> = [{ key: rootKey, depth: 0, path: [input.root.name] }];
   const visited = new Set([rootKey]);
   const affected: Array<{ node: ScenarioNode; depth: number; path: string[] }> = [];
@@ -38,6 +41,7 @@ export function calculateScenarioImpact(input: {
     if (node) affected.push({ node, depth: current.depth, path: current.path });
     for (const edge of adjacency.get(current.key) ?? []) {
       if (visited.size >= 500) break;
+      traversedEdges.add(edge);
       const nextKey = reverseTraversal
         ? nodeKey({ type: edge.sourceType, id: edge.sourceId })
         : nodeKey({ type: edge.targetType, id: edge.targetId });
@@ -68,7 +72,8 @@ export function calculateScenarioImpact(input: {
     affectedServices: services,
     graphSnapshot: {
       nodes: affected.map(({ node }) => ({ type: node.type, id: node.id, name: node.name })),
-      edges: input.edges.filter(edge => edge.status === 'VERIFIED' && visited.has(nodeKey({ type: edge.sourceType, id: edge.sourceId })) && visited.has(nodeKey({ type: edge.targetType, id: edge.targetId }))),
+      // Preserve only edges actually examined by the bounded traversal, in input order.
+      edges: input.edges.filter(edge => traversedEdges.has(edge)),
     },
     summary: { affectedNodeCount: affected.length, affectedServiceCount: services.length, criticalServices: services.filter(service => service.criticality === 'CRITICAL').length, highPriorityServices: services.filter(service => service.priorityScore >= 30).length },
   };
