@@ -27,7 +27,7 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 - Only approved continuity-plan RTO values are surfaced. RTO is an objective recorded in a plan, not measured recovery performance.
 - Graph and output snapshots preserve the evidence basis at run time; later dependency changes do not rewrite old runs.
 - The graph traversal is bounded to 500 visited nodes per simulation. High-fan-out traversal stops enqueueing once the cap is reached.
-- The CI benchmark script exercises 1,000, 10,000 and 50,000 verified dependency edges, reports median/p95 runtime and process heap delta, and verifies the 500-node result ceiling. Measurements are environment-specific diagnostics, not universal latency SLOs or proof of production-scale capacity.
+- The CI benchmark script exercises 1,000, 10,000 and 50,000 verified dependency edges, reports median/p95 runtime, peak observed per-run heap growth and post-GC retained heap delta, and verifies the 500-node result ceiling. Measurements are environment-specific diagnostics, not universal latency SLOs or proof of production-scale capacity.
 - No cloud, network, database, identity, DNS, infrastructure, failover, restore, paging or notification action is executed.
 
 ## Verification and release gates
@@ -43,7 +43,7 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 
 An initial CI benchmark completed successfully on implementation commit `1e1647ea090ec1a75d67eeb09519e15fa12a286b` in run [CI #255](https://github.com/matiur25580/ResilioX/actions/runs/47475976644). Environment: Node `v22.23.5`, Linux x64; seven measured samples per case after two warmups.
 
-| Verified dependency edges | Input nodes | Visited per run | Median runtime | p95 runtime | Process heap delta |
+| Verified dependency edges | Input nodes | Visited per run | Median runtime | p95 runtime | Process heap delta (pre-GC) |
 |---:|---:|---:|---:|---:|---:|
 | 1,000 | 1,001 | 500 | 1.96 ms | 2.53 ms | 0.31 MB |
 | 10,000 | 10,001 | 500 | 8.94 ms | 12.93 ms | 1.18 MB |
@@ -51,4 +51,7 @@ An initial CI benchmark completed successfully on implementation commit `1e1647e
 
 All three cases returned exactly 500 visited nodes and passed the benchmark's traversal-cap assertion. CI #255 was later cancelled after the benchmark and Chromium installation steps completed, when a newer commit superseded that run; the authenticated browser workflows were not completed in that run. The current PR head has its own CI run and must pass independently.
 
-The heap delta is a simple before/after `heapUsed` observation across repeated calls, not peak resident memory, retained heap after garbage collection, or an allocation profile. The graph is synthetic and high-fan-out; these measurements do not establish representative tenant workload performance, concurrency capacity, production SLOs or a universal performance guarantee.
+The original heap delta is a before/after `heapUsed` observation across repeated calls, not peak resident memory, retained heap after garbage collection, or an allocation profile. The benchmark now forces GC between samples and reports per-run observed heap growth plus retained heap delta after GC separately; the historical numbers above remain the original measurement and must not be compared directly to the new metrics. The graph is synthetic and high-fan-out; these measurements do not establish representative tenant workload performance, concurrency capacity, production SLOs or a universal performance guarantee.
+
+
+The updated benchmark requires Node's `--expose-gc` flag, enabled by `npm run benchmark:scenario`, to make retained-heap observations more repeatable. Its per-run observed heap growth is sampled immediately after calculation and is not a true peak-allocation profiler or RSS measurement.
