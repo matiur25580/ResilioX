@@ -70,12 +70,24 @@ describe('scenario simulation tenant role matrix', () => {
         .send({ templateId: 'service-outage', rootType: 'BUSINESS_SERVICE', rootId, severity: 'UNAVAILABLE', durationHours: 8 });
 
       expect((await request(app).get('/api/v1/scenarios/runs')).status).toBe(401);
-      const mismatchedTemplate = await request(app)
-        .post('/api/v1/scenarios/runs')
-        .set('Authorization', `Bearer ${owner.token}`)
-        .send({ templateId: 'supplier-disruption', rootType: 'BUSINESS_SERVICE', rootId: service.id, severity: 'UNAVAILABLE', durationHours: 8 });
-      expect(mismatchedTemplate.status).toBe(400);
-      expect(mismatchedTemplate.body.error.code).toBe('SCENARIO_TEMPLATE_TARGET_MISMATCH');
+      const supportedTemplateTargets = [
+        ['service-outage', 'BUSINESS_SERVICE'],
+        ['supplier-disruption', 'SUPPLIER'],
+        ['application-degradation', 'APPLICATION'],
+        ['technology-asset-loss', 'TECHNOLOGY_ASSET'],
+      ] as const;
+      const allNodeTypes = ['BUSINESS_SERVICE', 'BUSINESS_PROCESS', 'APPLICATION', 'TECHNOLOGY_ASSET', 'SUPPLIER'] as const;
+      for (const [templateId, expectedRootType] of supportedTemplateTargets) {
+        for (const rootType of allNodeTypes) {
+          if (rootType === expectedRootType) continue;
+          const mismatch = await request(app)
+            .post('/api/v1/scenarios/runs')
+            .set('Authorization', `Bearer ${owner.token}`)
+            .send({ templateId, rootType, rootId: service.id, severity: 'UNAVAILABLE', durationHours: 8 });
+          expect(mismatch.status, `${templateId} must reject ${rootType}`).toBe(400);
+          expect(mismatch.body.error.code).toBe('SCENARIO_TEMPLATE_TARGET_MISMATCH');
+        }
+      }
 
       expect((await createRun(owner.token, service.id)).status).toBe(201);
       expect((await createRun(adminToken, service.id)).status).toBe(201);
