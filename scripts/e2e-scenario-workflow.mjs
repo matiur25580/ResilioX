@@ -70,7 +70,7 @@ try {
   await page.getByText(serviceName).waitFor();
   await page.getByText('1 services impacted').waitFor();
   await page.getByRole('heading', { name: 'Simulation history' }).waitFor();
-  await page.getByRole('button', { name: /Critical service outage/ }).waitFor();
+  await page.locator('.scenario-run-list').getByRole('button', { name: /Critical service outage/ }).waitFor();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const unnamedControls = await page.locator('.scenario-page input:not([type="hidden"]), .scenario-page select, .scenario-page textarea').evaluateAll(elements =>
