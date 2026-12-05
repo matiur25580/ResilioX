@@ -59,10 +59,17 @@ describe('scenario impact engine', () => {
 
   it('handles a high-fan-out graph while enforcing the documented 500-node traversal ceiling', () => {
     const root = { type: 'SUPPLIER', id: 'root', name: 'Root supplier' };
-    const nodes = [root, ...Array.from({ length: 1200 }, (_, index) => ({
+    const services = Array.from({ length: 1200 }, (_, index) => ({
       type: 'BUSINESS_SERVICE', id: `service-${index}`, name: `Service ${index}`, criticality: 'HIGH',
-    }))];
-    const edges = nodes.slice(1).map(node => edge(node.type, node.id, root.type, root.id));
+    }));
+    const applications = services.map((_, index) => ({
+      type: 'APPLICATION', id: `application-${index}`, name: `Application ${index}`,
+    }));
+    const nodes = [root, ...services, ...applications];
+    const edges = services.flatMap((node, index) => [
+      edge(node.type, node.id, root.type, root.id),
+      edge('APPLICATION', applications[index]!.id, node.type, node.id),
+    ]);
     const result = calculateScenarioImpact({
       root, nodes, edges, durationHours: 12, severity: 'UNAVAILABLE',
     });
@@ -70,6 +77,29 @@ describe('scenario impact engine', () => {
     expect(result.affectedNodes).toHaveLength(500);
     expect(result.affectedServices).toHaveLength(499);
     expect(result.affectedNodes[0]?.id).toBe('root');
+    // Queued but unprocessed services must not contribute their downstream edges to the snapshot.
+    expect(result.graphSnapshot.edges).toHaveLength(499);
+    expect(result.graphSnapshot.edges.every(item => item.targetId === 'root')).toBe(true);
+  });
+
+  it('does not traverse through stale dependency endpoints missing from the tenant graph', () => {
+    const root = { type: 'SUPPLIER', id: 'root', name: 'Root supplier' };
+    const app = { type: 'APPLICATION', id: 'app', name: 'Payments app' };
+    const service = { type: 'BUSINESS_SERVICE', id: 'service', name: 'Payments' };
+    const result = calculateScenarioImpact({
+      root,
+      nodes: [root, app, service],
+      edges: [
+        edge('APPLICATION', 'app', 'SUPPLIER', 'root'),
+        edge('BUSINESS_SERVICE', 'service', 'APPLICATION', 'missing-app'),
+        edge('BUSINESS_SERVICE', 'missing-service', 'APPLICATION', 'app'),
+      ],
+      durationHours: 8,
+      severity: 'UNAVAILABLE',
+    });
+
+    expect(result.affectedNodes.map(node => node.id)).toEqual(['root', 'app']);
+    expect(result.graphSnapshot.edges.map(item => item.id)).toEqual(['app-root']);
   });
 
   it('rejects invalid duration values', () => {
