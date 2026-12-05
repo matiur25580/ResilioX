@@ -115,3 +115,26 @@ Open blockers and accepted risks: _List explicitly._
 The CI workflow runs `npm run benchmark:scenario:db` against its disposable PostgreSQL 17 service after migrations. The script creates an isolated synthetic tenant with exactly 5,000 graph records across business services, processes, applications, technology assets, suppliers, VERIFIED dependencies and APPROVED continuity plans. It executes root validation and the seven bounded graph reads used by the scenario endpoint inside PostgreSQL `RepeatableRead` transactions, with two warmups and seven measured samples. It records fixture seed time, transaction median/p95, per-query median/p95 and process heap observations, then removes the fixture in a `finally` cleanup block.
 
 This improves on the in-memory-only benchmark by exercising the database-backed query path at the graph-size boundary. It remains synthetic CI evidence: it is not representative customer tenant data, an end-to-end HTTP benchmark, a concurrency-capacity test, a production SLO or a peak-RSS/allocation profile. The customer-data benchmark gate remains open until a representative dataset and workload are available.
+
+
+### PostgreSQL-backed synthetic graph-loading results — CI #299
+
+Verified benchmark commit: `cb1119f5f82fe533c48195132b06eddba3d95768`  
+Environment: Node `v22.23.5`, Linux x64, PostgreSQL 17 CI service, `RepeatableRead`, two warmups and seven measured samples. The isolated tenant fixture contained exactly 5,000 graph records; each sample executed root validation plus seven graph reads.
+
+- [CI #299](https://github.com/matiur25580/ResilioX/actions/runs/47494330249) — successful, including Prisma validation/migrations, API tests, build, in-memory benchmark, PostgreSQL graph-loading benchmark, and authenticated supplier/Scenario Lab browser workflows.
+- [CodeQL #210](https://github.com/matiur25580/ResilioX/actions/runs/47494330245) — successful TypeScript analysis.
+
+| Measurement | Median | p95 |
+|---|---:|---:|
+| Complete graph-loading transaction (8 reads) | 28.58 ms | 29.97 ms |
+| Root target validation | 1.01 ms | 1.12 ms |
+| Business services (1,200) | 4.98 ms | 5.12 ms |
+| Business processes (1,000) | 3.50 ms | 3.70 ms |
+| Applications (1,000) | 3.41 ms | 3.60 ms |
+| Technology assets (500) | 2.12 ms | 2.49 ms |
+| Suppliers (500) | 2.42 ms | 2.75 ms |
+| VERIFIED dependencies (500) | 7.92 ms | 8.25 ms |
+| APPROVED continuity plans (300) | 2.00 ms | 2.19 ms |
+
+Fixture seed time: 396.04 ms (reported separately, excluded from transaction timings). Post-transaction observed heap growth: 2.85 MB; retained heap delta after forced GC: 0.05 MB. These are process heap observations, not peak allocation or RSS. Results are synthetic CI diagnostics, not representative customer data, an end-to-end HTTP benchmark, concurrency capacity or production SLO evidence. The representative customer-data benchmark gate remains open.
