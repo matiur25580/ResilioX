@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { app } from '../src/app.js';
@@ -89,6 +89,31 @@ describe('scenario simulation tenant role matrix', () => {
         }
       }
 
+      const countSpies = [
+        vi.spyOn(prisma.businessService, 'count').mockResolvedValue(5001),
+        vi.spyOn(prisma.businessProcess, 'count').mockResolvedValue(0),
+        vi.spyOn(prisma.application, 'count').mockResolvedValue(0),
+        vi.spyOn(prisma.technologyAsset, 'count').mockResolvedValue(0),
+        vi.spyOn(prisma.supplier, 'count').mockResolvedValue(0),
+        vi.spyOn(prisma.dependency, 'count').mockResolvedValue(0),
+        vi.spyOn(prisma.continuityPlan, 'count').mockResolvedValue(0),
+      ];
+      const graphLoadSpies = [
+        vi.spyOn(prisma.businessService, 'findMany'),
+        vi.spyOn(prisma.businessProcess, 'findMany'),
+        vi.spyOn(prisma.application, 'findMany'),
+        vi.spyOn(prisma.technologyAsset, 'findMany'),
+        vi.spyOn(prisma.supplier, 'findMany'),
+        vi.spyOn(prisma.dependency, 'findMany'),
+        vi.spyOn(prisma.continuityPlan, 'findMany'),
+      ];
+      const oversized = await createRun(owner.token, service.id);
+      expect(oversized.status).toBe(413);
+      expect(oversized.body.error.code).toBe('SCENARIO_GRAPH_LIMIT_EXCEEDED');
+      expect(countSpies.every(spy => spy.mock.calls.length > 0)).toBe(true);
+      expect(graphLoadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
+      vi.restoreAllMocks();
+
       expect((await createRun(owner.token, service.id)).status).toBe(201);
       expect((await createRun(adminToken, service.id)).status).toBe(201);
       expect((await createRun(managerToken, service.id)).status).toBe(201);
@@ -105,6 +130,7 @@ describe('scenario simulation tenant role matrix', () => {
       expect(foreignHistory.status).toBe(200);
       expect(foreignHistory.body.data).toHaveLength(0);
     } finally {
+      vi.restoreAllMocks();
       const organizationIds = accounts.map(account => account.organizationId);
       const userIds = accounts.map(account => account.userId);
       await prisma.auditEvent.deleteMany({ where: { organizationId: { in: organizationIds } } });

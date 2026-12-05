@@ -41,6 +41,9 @@ scenarioRouter.get('/runs', requirePermission('continuity:read'), async (req, re
   })) });
 });
 
+const MAX_SCENARIO_GRAPH_RECORDS = 5000;
+const SCENARIO_GRAPH_LIMIT_MESSAGE = 'This workspace graph is too large for an interactive scenario run. Reduce the registered graph size or contact an administrator; no partial simulation was produced.';
+
 scenarioRouter.post('/runs', requirePermission('continuity:write'), async (req, res) => {
   const input = z.object({
     templateId: z.enum(['service-outage', 'supplier-disruption', 'application-degradation', 'technology-asset-loss']),
@@ -60,15 +63,35 @@ scenarioRouter.post('/runs', requirePermission('continuity:write'), async (req, 
   const organizationId = req.auth!.organizationId;
   const rootRecord = await tenantNode(organizationId, input.rootType, input.rootId);
   if (!rootRecord) throw new AppError(404, 'SCENARIO_NODE_NOT_FOUND', 'The selected scenario target was not found in this workspace.');
-  const [services, processes, applications, assets, suppliers, edges, plans] = await Promise.all([
-    prisma.businessService.findMany({ where: { organizationId }, select: { id: true, name: true, criticality: true } }),
-    prisma.businessProcess.findMany({ where: { organizationId }, select: { id: true, name: true } }),
-    prisma.application.findMany({ where: { organizationId }, select: { id: true, name: true } }),
-    prisma.technologyAsset.findMany({ where: { organizationId }, select: { id: true, name: true } }),
-    prisma.supplier.findMany({ where: { organizationId }, select: { id: true, name: true, criticality: true } }),
-    prisma.dependency.findMany({ where: { organizationId, status: 'VERIFIED' }, orderBy: [{ sourceType: 'asc' }, { sourceId: 'asc' }, { targetType: 'asc' }, { targetId: 'asc' }] }),
-    prisma.continuityPlan.findMany({ where: { organizationId, status: 'APPROVED' }, orderBy: [{ serviceId: 'asc' }, { version: 'desc' }], select: { serviceId: true, rtoMinutes: true } }),
+  // Count first so oversized tenants are rejected before graph records are materialized.
+  const [serviceCount, processCount, applicationCount, assetCount, supplierCount, edgeCount, planCount] = await Promise.all([
+    prisma.businessService.count({ where: { organizationId } }),
+    prisma.businessProcess.count({ where: { organizationId } }),
+    prisma.application.count({ where: { organizationId } }),
+    prisma.technologyAsset.count({ where: { organizationId } }),
+    prisma.supplier.count({ where: { organizationId } }),
+    prisma.dependency.count({ where: { organizationId, status: 'VERIFIED' } }),
+    prisma.continuityPlan.count({ where: { organizationId, status: 'APPROVED' } }),
   ]);
+  const graphRecordCount = serviceCount + processCount + applicationCount + assetCount + supplierCount + edgeCount + planCount;
+  if (graphRecordCount > MAX_SCENARIO_GRAPH_RECORDS) {
+    throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  }
+
+  // Bounded reads are a second guard against records added after the count preflight.
+  const [services, processes, applications, assets, suppliers, edges, plans] = await Promise.all([
+    prisma.businessService.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true, criticality: true } }),
+    prisma.businessProcess.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true } }),
+    prisma.application.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true } }),
+    prisma.technologyAsset.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true } }),
+    prisma.supplier.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true, criticality: true } }),
+    prisma.dependency.findMany({ where: { organizationId, status: 'VERIFIED' }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, orderBy: [{ sourceType: 'asc' }, { sourceId: 'asc' }, { targetType: 'asc' }, { targetId: 'asc' }] }),
+    prisma.continuityPlan.findMany({ where: { organizationId, status: 'APPROVED' }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, orderBy: [{ serviceId: 'asc' }, { version: 'desc' }], select: { serviceId: true, rtoMinutes: true } }),
+  ]);
+  const loadedRecordCount = services.length + processes.length + applications.length + assets.length + suppliers.length + edges.length + plans.length;
+  if (loadedRecordCount > MAX_SCENARIO_GRAPH_RECORDS) {
+    throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  }
   const nodes = [
     ...services.map(node => ({ ...node, type: 'BUSINESS_SERVICE' })),
     ...processes.map(node => ({ ...node, type: 'BUSINESS_PROCESS' })),
