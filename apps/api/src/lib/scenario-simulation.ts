@@ -22,14 +22,18 @@ export function calculateScenarioImpact(input: {
     const from = reverseTraversal
       ? nodeKey({ type: edge.targetType, id: edge.targetId })
       : nodeKey({ type: edge.sourceType, id: edge.sourceId });
-    adjacency.set(from, [...(adjacency.get(from) ?? []), edge]);
+    const outgoing = adjacency.get(from);
+    if (outgoing) outgoing.push(edge);
+    else adjacency.set(from, [edge]);
   }
   const rootKey = nodeKey(input.root);
   const queue: Array<{ key: string; depth: number; path: string[] }> = [{ key: rootKey, depth: 0, path: [input.root.name] }];
   const visited = new Set([rootKey]);
   const affected: Array<{ node: ScenarioNode; depth: number; path: string[] }> = [];
-  while (queue.length && visited.size <= 500) {
-    const current = queue.shift()!;
+  // A cursor avoids repeated O(n) array compaction from Array.shift().
+  let queueHead = 0;
+  while (queueHead < queue.length && visited.size <= 500) {
+    const current = queue[queueHead++]!;
     const node = byKey.get(current.key);
     if (node) affected.push({ node, depth: current.depth, path: current.path });
     for (const edge of adjacency.get(current.key) ?? []) {
