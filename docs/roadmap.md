@@ -156,7 +156,9 @@ Detailed design: [Milestone 09 specification](milestone-09.md).
 ## 12 — Scenario simulation — implementation in draft integration PR ([specification](milestone-12.md))
 **Delivered in this increment:** deterministic, tenant-scoped impact propagation over verified dependency edges, explainable priority scores, approved-plan RTO references and versioned point-in-time run history.
 
-**Remaining acceptance:** expanded role/tenant coverage, browser-level workflow, manual accessibility review, performance testing and risk-owner review of the heuristic model.
+**Verification added:** API role matrix across OWNER, ADMIN, RESILIENCE_MANAGER, ANALYST and VIEWER, cross-tenant target rejection, tenant-scoped history, plus an authenticated Chromium Scenario Lab workflow covering the simulation lifecycle and mobile layout.
+
+**Remaining acceptance:** manual accessibility/assistive-technology review, large-graph performance testing, risk-owner review of the heuristic model and independent code/security review.
 
 **Deliverables**
 - Scenario templates, assumptions and configurable disruptions.
