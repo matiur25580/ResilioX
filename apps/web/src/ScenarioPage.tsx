@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Activity, AlertTriangle, Clock3, Play, RefreshCw } from 'lucide-react';
-import { api } from './api';
+import { ApiError, api } from './api';
 
 type NodeType = 'BUSINESS_SERVICE' | 'BUSINESS_PROCESS' | 'APPLICATION' | 'TECHNOLOGY_ASSET' | 'SUPPLIER';
 type ScenarioNode = { id: string; name: string; type: NodeType; criticality?: string };
@@ -55,7 +55,13 @@ export function ScenarioPage({ token }: { token: string }) {
       }, token);
       setSelectedRun(run); setNotes('');
       await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to run scenario.'); }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 413) {
+        setError('This scenario exceeds the 5,000-record analysis limit. No partial simulation was saved. Narrow the selected tenant data or reduce the dependency scope, then try again.');
+      } else {
+        setError(e instanceof Error ? e.message : 'Unable to run scenario.');
+      }
+    }
     finally { setBusy(false); }
   }
 
