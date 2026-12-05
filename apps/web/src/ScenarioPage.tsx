@@ -58,7 +58,7 @@ export function ScenarioPage({ token }: { token: string }) {
       <section className="panel scenario-form-panel">
         <div className="panel-heading"><div><h3>Scenario configuration</h3><p>Define a disruption and evaluate its recorded dependency footprint.</p></div><span className="mini-icon"><Activity size={17}/></span></div>
         <div className="scenario-template-grid">
-          {templates.map(item => <button type="button" key={item.id} className={templateId === item.id ? 'scenario-template selected' : 'scenario-template'} onClick={() => { setTemplateId(item.id); setSeverity(item.defaultSeverity); setDurationHours(item.recommendedDurationHours); }}>
+          {templates.map(item => <button type="button" key={item.id} className={templateId === item.id ? 'scenario-template selected' : 'scenario-template'} aria-pressed={templateId === item.id} onClick={() => { setTemplateId(item.id); setSeverity(item.defaultSeverity); setDurationHours(item.recommendedDurationHours); }}>
             <strong>{item.name}</strong><span>{item.description}</span><small>{item.category.replace('_', ' ')}</small>
           </button>)}
         </div>
@@ -76,13 +76,13 @@ export function ScenarioPage({ token }: { token: string }) {
       </section>
       <section className="panel scenario-history-panel">
         <div className="panel-heading"><div><h3>Simulation history</h3><p>Latest tenant-scoped, immutable run snapshots</p></div><button className="icon-btn" onClick={() => refresh().catch(e => setError(e.message))} aria-label="Refresh simulation history"><RefreshCw size={16}/></button></div>
-        {runs.length ? <div className="scenario-run-list">{runs.map(run => <button type="button" key={run.id} className={selectedRun?.id === run.id ? 'scenario-run selected' : 'scenario-run'} onClick={() => setSelectedRun(run)}>
+        {runs.length ? <div className="scenario-run-list">{runs.map(run => <button type="button" key={run.id} className={selectedRun?.id === run.id ? 'scenario-run selected' : 'scenario-run'} aria-pressed={selectedRun?.id === run.id} onClick={() => setSelectedRun(run)}>
           <span><strong>{templates.find(t => t.id === run.templateId)?.name ?? run.templateId}</strong><small>{new Date(run.createdAt).toLocaleString()}</small></span>
           <span className="scenario-run-count">{run.result.summary.affectedServiceCount} services</span>
         </button>)}</div> : <div className="empty-state"><div className="empty-icon"><Clock3 size={22}/></div><strong>No simulations yet</strong><p>Run a scenario to create the first point-in-time impact snapshot.</p></div>}
       </section>
     </div>
-    {selectedRun && <section className="panel scenario-results">
+    {selectedRun && <section className="panel scenario-results" aria-live="polite" aria-atomic="false">
       <div className="panel-heading"><div><div className="eyebrow muted">MODEL {selectedRun.result.modelVersion}</div><h3>Impact analysis</h3><p>Snapshot created {new Date(selectedRun.createdAt).toLocaleString()}</p></div><span className="panel-count">{selectedRun.result.summary.affectedServiceCount} services impacted</span></div>
       <div className="scenario-metrics"><div><span>Affected nodes</span><strong>{selectedRun.result.summary.affectedNodeCount}</strong></div><div><span>Critical services</span><strong>{selectedRun.result.summary.criticalServices}</strong></div><div><span>High-priority services</span><strong>{selectedRun.result.summary.highPriorityServices}</strong></div></div>
       <div className="table-wrap"><table><thead><tr><th>BUSINESS SERVICE</th><th>CRITICALITY</th><th>PRIORITY SCORE</th><th>APPROVED RTO</th><th>DEPENDENCY DEPTH</th></tr></thead><tbody>{selectedRun.result.affectedServices.map(service => <tr key={service.id}><td><strong>{service.name}</strong><small className="scenario-path">{service.path.join(' → ')}</small></td><td>{service.criticality}</td><td><strong>{service.priorityScore}/100</strong></td><td>{service.rtoMinutes === null ? 'Unknown' : service.rtoMinutes + ' min'}</td><td>{service.depth}</td></tr>)}</tbody></table></div>
