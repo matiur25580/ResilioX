@@ -19,7 +19,8 @@
     "format:check": "prettier --check .",
     "dev:web": "npm run dev --workspace @continuitygrid/web",
     "build:web": "npm run build --workspace @continuitygrid/web",
-    "capture:showcase": "node scripts/capture-showcase.mjs"
+    "capture:showcase": "node scripts/capture-showcase.mjs",
+    "benchmark:scenario": "node scripts/benchmark-scenario-simulation.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",
