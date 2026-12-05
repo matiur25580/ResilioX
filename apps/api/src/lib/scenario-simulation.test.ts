@@ -48,6 +48,21 @@ describe('scenario impact engine', () => {
     expect(calculateScenarioImpact(input)).toEqual(calculateScenarioImpact(input));
   });
 
+  it('handles a high-fan-out graph while enforcing the documented 500-node traversal ceiling', () => {
+    const root = { type: 'SUPPLIER', id: 'root', name: 'Root supplier' };
+    const nodes = [root, ...Array.from({ length: 1200 }, (_, index) => ({
+      type: 'BUSINESS_SERVICE', id: `service-${index}`, name: `Service ${index}`, criticality: 'HIGH',
+    }))];
+    const edges = nodes.slice(1).map(node => edge(node.type, node.id, root.type, root.id));
+    const result = calculateScenarioImpact({
+      root, nodes, edges, durationHours: 12, severity: 'UNAVAILABLE',
+    });
+
+    expect(result.affectedNodes).toHaveLength(500);
+    expect(result.affectedServices).toHaveLength(499);
+    expect(result.affectedNodes[0]?.id).toBe('root');
+  });
+
   it('rejects invalid duration values', () => {
     expect(() => calculateScenarioImpact({ root: nodes[0]!, nodes, edges, durationHours: 0, severity: 'UNAVAILABLE' })).toThrow(/duration/);
   });
