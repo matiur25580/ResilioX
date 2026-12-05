@@ -85,3 +85,10 @@ Automated latest-head gates are passed. Manual accessibility/assistive-technolog
 ## Template-target interaction
 
 The Scenario Lab derives its target type from the selected template and disables manual target-type changes, matching the API validation contract. The authenticated browser workflow checks the four template-to-target mappings before running the service-outage scenario.
+
+
+## Consistent database snapshot
+
+Scenario creation runs in a Prisma interactive transaction configured with PostgreSQL `RepeatableRead` isolation and a 10-second timeout. The selected tenant-owned root is validated inside the transaction; all seven bounded graph-component reads use the same transaction client; calculation inputs are assembled from that snapshot; and the immutable scenario audit event is written before the transaction completes. This prevents the individual reads in one run from observing different committed snapshots. The aggregate 5,000-record limit and fail-closed HTTP 413 behavior remain enforced inside the transaction.
+
+On implementation commit `49f00a44bca867e67966fabf7afcbc471268a5d8`, CI [#289](https://github.com/matiur25580/ResilioX/actions/runs/47484200299) passed all API quality gates, benchmark and authenticated browser workflows, and CodeQL [#200](https://github.com/matiur25580/ResilioX/actions/runs/47484200438) passed TypeScript analysis. The API test asserts the configured isolation level and timeout using a mocked transaction callback. A deterministic PostgreSQL concurrent-writer integration test remains outstanding; therefore, the isolation behavior has not yet been independently demonstrated by a race-condition integration test.

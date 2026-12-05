@@ -84,6 +84,18 @@ Verified implementation commit: `7a3055bf4e043fd17980d20e397debd64b32c25d`
 
 These are synthetic, single-process CI diagnostics, not representative tenant workload results, concurrency capacity, production SLOs or a peak-allocation/RSS profile. Observed heap growth is sampled immediately after calculation; retained heap is measured after forced GC.
 
+
+
+### Consistent database snapshot — final-head CI #289
+
+Verified implementation commit: `49f00a44bca867e67966fabf7afcbc471268a5d8`
+
+- [x] Scenario target validation, all bounded graph reads, deterministic calculation inputs and immutable audit-event creation execute within one Prisma interactive transaction using PostgreSQL `RepeatableRead` isolation and a 10-second transaction timeout.
+- [x] API tests assert the transaction isolation and timeout options while retaining the existing role, tenant-isolation, graph-limit and boundary coverage.
+- [x] CI [run #289](https://github.com/matiur25580/ResilioX/actions/runs/47484200299) — successful: dependency audit, Prisma validation, migrations, type check, API tests, build, synthetic benchmark and authenticated supplier/Scenario Lab browser workflows.
+- [x] CodeQL [run #200](https://github.com/matiur25580/ResilioX/actions/runs/47484200438) — successful TypeScript analysis.
+- [ ] Add a deterministic PostgreSQL concurrency integration test that demonstrates concurrent graph updates cannot produce a mixed-snapshot simulation; the current test verifies transaction configuration through a mocked Prisma transaction callback, not the database isolation behavior under a concurrent writer.
+
 ## Release decision
 
 Release owner: _Name / role_  
