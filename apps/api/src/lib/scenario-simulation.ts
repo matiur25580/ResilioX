@@ -37,6 +37,7 @@ export function calculateScenarioImpact(input: {
     const node = byKey.get(current.key);
     if (node) affected.push({ node, depth: current.depth, path: current.path });
     for (const edge of adjacency.get(current.key) ?? []) {
+      if (visited.size >= 500) break;
       const nextKey = reverseTraversal
         ? nodeKey({ type: edge.sourceType, id: edge.sourceId })
         : nodeKey({ type: edge.targetType, id: edge.targetId });
