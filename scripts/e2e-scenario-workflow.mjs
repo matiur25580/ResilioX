@@ -63,6 +63,17 @@ try {
   await page.getByRole('button', { name: 'Scenario lab' }).click();
   await page.getByRole('heading', { name: 'Scenario simulation' }).waitFor();
   await page.getByRole('heading', { name: 'Scenario configuration' }).waitFor();
+  const targetType = page.getByLabel('Disruption target type');
+  for (const [templateName, expectedType] of [
+    ['Critical supplier disruption', 'SUPPLIER'],
+    ['Application degradation', 'APPLICATION'],
+    ['Technology asset loss', 'TECHNOLOGY_ASSET'],
+    ['Critical service outage', 'BUSINESS_SERVICE'],
+  ]) {
+    await page.getByRole('button', { name: new RegExp(templateName) }).click();
+    assert.equal(await targetType.inputValue(), expectedType, `${templateName} must select its supported target type.`);
+    assert.equal(await targetType.isDisabled(), true, 'Target type is determined by the selected scenario template.');
+  }
   await page.getByLabel('Target record').selectOption(serviceId);
   await page.getByLabel('Scenario notes (optional)').fill('Browser-verified scenario simulation for the tenant-owned critical service.');
   await page.getByRole('button', { name: 'Run scenario simulation' }).click();
