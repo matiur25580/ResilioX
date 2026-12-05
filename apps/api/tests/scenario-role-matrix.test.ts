@@ -89,17 +89,10 @@ describe('scenario simulation tenant role matrix', () => {
         }
       }
 
-      const countSpies = [
-        vi.spyOn(prisma.businessService, 'count').mockResolvedValue(5001),
-        vi.spyOn(prisma.businessProcess, 'count').mockResolvedValue(0),
-        vi.spyOn(prisma.application, 'count').mockResolvedValue(0),
-        vi.spyOn(prisma.technologyAsset, 'count').mockResolvedValue(0),
-        vi.spyOn(prisma.supplier, 'count').mockResolvedValue(0),
-        vi.spyOn(prisma.dependency, 'count').mockResolvedValue(0),
-        vi.spyOn(prisma.continuityPlan, 'count').mockResolvedValue(0),
-      ];
-      const graphLoadSpies = [
-        vi.spyOn(prisma.businessService, 'findMany'),
+      const oversizedProbe = vi.spyOn(prisma.businessService, 'findMany').mockResolvedValue(
+        Array.from({ length: 5001 }, (_, index) => ({ id: `oversized-${index}` })) as never,
+      );
+      const fullGraphReadSpies = [
         vi.spyOn(prisma.businessProcess, 'findMany'),
         vi.spyOn(prisma.application, 'findMany'),
         vi.spyOn(prisma.technologyAsset, 'findMany'),
@@ -110,8 +103,8 @@ describe('scenario simulation tenant role matrix', () => {
       const oversized = await createRun(owner.token, service.id);
       expect(oversized.status).toBe(413);
       expect(oversized.body.error.code).toBe('SCENARIO_GRAPH_LIMIT_EXCEEDED');
-      expect(countSpies.every(spy => spy.mock.calls.length > 0)).toBe(true);
-      expect(graphLoadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
+      expect(oversizedProbe).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true }, take: 5001 }));
+      expect(fullGraphReadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
       vi.restoreAllMocks();
 
       expect((await createRun(owner.token, service.id)).status).toBe(201);

@@ -63,22 +63,33 @@ scenarioRouter.post('/runs', requirePermission('continuity:write'), async (req, 
   const organizationId = req.auth!.organizationId;
   const rootRecord = await tenantNode(organizationId, input.rootType, input.rootId);
   if (!rootRecord) throw new AppError(404, 'SCENARIO_NODE_NOT_FOUND', 'The selected scenario target was not found in this workspace.');
-  // Count first so oversized tenants are rejected before graph records are materialized.
-  const [serviceCount, processCount, applicationCount, assetCount, supplierCount, edgeCount, planCount] = await Promise.all([
-    prisma.businessService.count({ where: { organizationId } }),
-    prisma.businessProcess.count({ where: { organizationId } }),
-    prisma.application.count({ where: { organizationId } }),
-    prisma.technologyAsset.count({ where: { organizationId } }),
-    prisma.supplier.count({ where: { organizationId } }),
-    prisma.dependency.count({ where: { organizationId, status: 'VERIFIED' } }),
-    prisma.continuityPlan.count({ where: { organizationId, status: 'APPROVED' } }),
-  ]);
-  const graphRecordCount = serviceCount + processCount + applicationCount + assetCount + supplierCount + edgeCount + planCount;
-  if (graphRecordCount > MAX_SCENARIO_GRAPH_RECORDS) {
-    throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
-  }
+  // Probe only IDs, stopping as soon as the tenant-wide cap is exceeded.
+  // This bounds preflight payload and prevents loading full graph records for oversized tenants.
+  let preflightRecordCount = 0;
+  const remainingCapacity = () => MAX_SCENARIO_GRAPH_RECORDS + 1 - preflightRecordCount;
+  const serviceIds = await prisma.businessService.findMany({ where: { organizationId }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += serviceIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const processIds = await prisma.businessProcess.findMany({ where: { organizationId }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += processIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const applicationIds = await prisma.application.findMany({ where: { organizationId }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += applicationIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const assetIds = await prisma.technologyAsset.findMany({ where: { organizationId }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += assetIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const supplierIds = await prisma.supplier.findMany({ where: { organizationId }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += supplierIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const edgeIds = await prisma.dependency.findMany({ where: { organizationId, status: 'VERIFIED' }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += edgeIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
+  const planIds = await prisma.continuityPlan.findMany({ where: { organizationId, status: 'APPROVED' }, select: { id: true }, take: remainingCapacity() });
+  preflightRecordCount += planIds.length;
+  if (preflightRecordCount > MAX_SCENARIO_GRAPH_RECORDS) throw new AppError(413, 'SCENARIO_GRAPH_LIMIT_EXCEEDED', SCENARIO_GRAPH_LIMIT_MESSAGE);
 
-  // Bounded reads are a second guard against records added after the count preflight.
+  // Fetch full graph rows only after the bounded preflight has admitted the tenant.
   const [services, processes, applications, assets, suppliers, edges, plans] = await Promise.all([
     prisma.businessService.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true, criticality: true } }),
     prisma.businessProcess.findMany({ where: { organizationId }, take: MAX_SCENARIO_GRAPH_RECORDS + 1, select: { id: true, name: true } }),
