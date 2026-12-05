@@ -62,13 +62,26 @@ Findings: _Add observations and issue links._
 Outcome: _Not reviewed / Approved / Changes required_  
 Reviewer sign-off: _Name and date_
 
-## 4. Automated evidence to attach
+## 4. Automated evidence — final PR head
 
-- [ ] Final-head CI run URL and complete successful job summary.
-- [ ] Final-head CodeQL run URL and conclusion.
-- [ ] Scenario benchmark stdout including Node version, platform, architecture, edge counts, median/p95 and heap delta.
-- [ ] Representative tenant-data benchmark plan/results, if available; keep separate from synthetic CI measurements.
-- [ ] Relevant API, authorization, tenant-isolation and authenticated browser test results.
+Verified commit: `933634fb8a146d6f5fe498de994e4a4eb5435b98`
+
+- [x] Final-head CI: [run #278](https://github.com/matiur25580/ResilioX/actions/runs/47479722447) — successful. API quality gates, production dependency audit, Prisma validation, migrations, type check, tests, build, scenario benchmark and authenticated Chromium workflows all completed successfully.
+- [x] Final-head CodeQL: [run #189](https://github.com/matiur25580/ResilioX/actions/runs/47479722427) — successful TypeScript analysis.
+- [x] Authenticated browser evidence: Scenario Lab workflow passed navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
+- [x] Synthetic benchmark output captured from CI #278: Node v22.23.5, Linux x64, 7 measured samples after 2 warmups; all cases returned 500 visited nodes.
+- [ ] Representative tenant-data benchmark with recorded environment and latency/memory measurements, if available; keep separate from synthetic CI measurements.
+- [ ] Manual accessibility/assistive-technology review and independent risk-owner/security review sign-offs.
+
+### Final-head synthetic benchmark — CI #278
+
+| Verified dependency edges | Input nodes | Visited per run | Median | p95 | Post-calculation observed heap growth | Retained heap delta after GC |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 1,001 | 500 | 1.52 ms | 1.84 ms | 1.19 MB | 0.22 MB |
+| 10,000 | 10,001 | 500 | 7.86 ms | 10.42 ms | 7.08 MB | 0.20 MB |
+| 50,000 | 50,001 | 500 | 39.82 ms | 49.55 ms | 16.56 MB | 0.21 MB |
+
+These are synthetic, single-process CI diagnostics, not representative tenant workload results, concurrency capacity, production SLOs or a peak-allocation/RSS profile. Observed heap growth is sampled immediately after calculation; retained heap is measured after forced GC.
 
 ## Release decision
 

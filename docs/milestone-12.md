@@ -57,6 +57,26 @@ The original heap delta is a before/after `heapUsed` observation across repeated
 The updated benchmark requires Node's `--expose-gc` flag, enabled by `npm run benchmark:scenario`, to make retained-heap observations more repeatable. Its per-run observed heap growth is sampled immediately after calculation and is not a true peak-allocation profiler or RSS measurement.
 
 
+## Final-head automated evidence — 2026-12-05
+
+The current integration head `933634fb8a146d6f5fe498de994e4a4eb5435b98` passed both final-head workflows:
+
+- [CI #278](https://github.com/matiur25580/ResilioX/actions/runs/47479722447) — successful. The API quality-gates job completed dependency audit, Prisma validation, migrations, type check, test suite, build, scenario benchmark, Chromium installation, authenticated supplier workflow and authenticated Scenario Lab workflow. The Scenario Lab browser workflow passed authenticated navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
+- [CodeQL #189](https://github.com/matiur25580/ResilioX/actions/runs/47479722427) — successful TypeScript analysis.
+
+CI #278 benchmark environment: Node `v22.23.5`, Linux x64, 7 measured samples after 2 warmups, explicit GC enabled. Results:
+
+| Verified dependency edges | Input nodes | Visited per run | Median | p95 | Post-calculation observed heap growth | Retained heap delta after GC |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 1,001 | 500 | 1.52 ms | 1.84 ms | 1.19 MB | 0.22 MB |
+| 10,000 | 10,001 | 500 | 7.86 ms | 10.42 ms | 7.08 MB | 0.20 MB |
+| 50,000 | 50,001 | 500 | 39.82 ms | 49.55 ms | 16.56 MB | 0.21 MB |
+
+All cases respected the 500-node traversal limit. Observed heap growth is sampled immediately after calculation, not peak allocation or RSS; retained heap is measured after forced garbage collection. These synthetic measurements do not establish representative tenant-data performance, concurrency capacity or production SLOs.
+
+Automated final-head gates are therefore recorded as passed. Manual accessibility/assistive-technology review, independent risk-owner model review, independent security/code review and representative tenant-data benchmarking remain outstanding release gates. The PR remains Draft until those gates are completed.
+
+
 ## Template-target interaction
 
 The Scenario Lab derives its target type from the selected template and disables manual target-type changes, matching the API validation contract. The authenticated browser workflow checks the four template-to-target mappings before running the service-outage scenario.
