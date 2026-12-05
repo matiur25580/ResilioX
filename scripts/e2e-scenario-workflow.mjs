@@ -70,7 +70,10 @@ try {
     ['Technology asset loss', 'TECHNOLOGY_ASSET'],
     ['Critical service outage', 'BUSINESS_SERVICE'],
   ]) {
-    await page.getByRole('button', { name: new RegExp(templateName) }).click();
+    const templateButton = page.getByRole('button', { name: new RegExp(templateName) });
+    await templateButton.click();
+    assert.equal(await templateButton.getAttribute('aria-pressed'), 'true', `${templateName} must expose its selected state.`);
+    assert.equal(await page.locator('.scenario-template[aria-pressed="true"]').count(), 1, 'Exactly one scenario template must be selected.');
     assert.equal(await targetType.inputValue(), expectedType, `${templateName} must select its supported target type.`);
     assert.equal(await targetType.isDisabled(), true, 'Target type is determined by the selected scenario template.');
   }
