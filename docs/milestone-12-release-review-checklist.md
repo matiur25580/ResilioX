@@ -62,9 +62,9 @@ Findings: _Add observations and issue links._
 Outcome: _Not reviewed / Approved / Changes required_  
 Reviewer sign-off: _Name and date_
 
-## 4. Automated evidence — final PR head
+## 4. Automated evidence — implementation verification snapshot
 
-Verified commit: `b40148e8f24df1c7e06d259cf2e4bf491afc837e`
+Verified implementation commit: `7a3055bf4e043fd17980d20e397debd64b32c25d`
 
 - [x] Latest-head CI: [run #280](https://github.com/matiur25580/ResilioX/actions/runs/47480006113) — successful on the verified commit above. API quality gates, dependency audit, Prisma validation, migrations, type check, tests, build, scenario benchmark, Chromium installation and authenticated browser workflows all completed successfully.
 - [x] Latest-head CodeQL: [run #190](https://github.com/matiur25580/ResilioX/actions/runs/47480006096) — successful TypeScript analysis.

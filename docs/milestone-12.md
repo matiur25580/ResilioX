@@ -58,14 +58,14 @@ The original heap delta is a before/after `heapUsed` observation across repeated
 The updated benchmark requires Node's `--expose-gc` flag, enabled by `npm run benchmark:scenario`, to make retained-heap observations more repeatable. Its per-run observed heap growth is sampled immediately after calculation and is not a true peak-allocation profiler or RSS measurement.
 
 
-## Final-head automated evidence — 2026-12-05
+## Implementation verification snapshot — 2026-12-05
 
-The current PR head `b40148e8f24df1c7e06d259cf2e4bf491afc837e` passed both latest-head workflows:
+Implementation commit `7a3055bf4e043fd17980d20e397debd64b32c25d` passed both workflows:
 
-- [CI #280](https://github.com/matiur25580/ResilioX/actions/runs/47480006113) — successful. Dependency audit, Prisma validation, migrations, type check, test suite, build, scenario benchmark, Chromium installation, authenticated supplier workflow and authenticated Scenario Lab browser workflow all completed successfully.
-- [CodeQL #190](https://github.com/matiur25580/ResilioX/actions/runs/47480006096) — successful TypeScript analysis.
+- [CI #282](https://github.com/matiur25580/ResilioX/actions/runs/47482497652) — successful. Dependency audit, Prisma validation, migrations, type check, all API tests, build, scenario benchmark, Chromium installation, authenticated supplier workflow and authenticated Scenario Lab browser workflow all completed successfully.
+- [CodeQL #192](https://github.com/matiur25580/ResilioX/actions/runs/47482497658) — successful TypeScript analysis.
 
-CI #280's authenticated Scenario Lab workflow completed successfully after exercising the browser workflow. CI #278 on the preceding code commit also recorded the synthetic benchmark measurements below; the current-head CI #280 independently reran the benchmark successfully.
+The CI run includes the aggregate 5,000-record API graph limit regression, confirms that over-limit runs return HTTP 413 before later graph categories are loaded, and reruns the synthetic benchmark and authenticated browser workflows. The benchmark data table below remains the separately recorded CI #278 reference.
 
 ### Synthetic benchmark reference — CI #278
 
