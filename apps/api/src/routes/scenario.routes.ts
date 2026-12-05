@@ -29,7 +29,7 @@ async function tenantNode(organizationId: string, type: typeof nodeTypes[number]
 
 scenarioRouter.get('/templates', (_req, res) => res.json({ data: templates }));
 
-scenarioRouter.get('/runs', async (req, res) => {
+scenarioRouter.get('/runs', requirePermission('continuity:read'), async (req, res) => {
   const events = await prisma.auditEvent.findMany({
     where: { organizationId: req.auth!.organizationId, action: 'scenario.simulation.created' },
     orderBy: { createdAt: 'desc' }, take: 50,
