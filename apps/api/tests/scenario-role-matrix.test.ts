@@ -89,6 +89,21 @@ describe('scenario simulation tenant role matrix', () => {
         }
       }
 
+      expect((await createRun(owner.token, service.id)).status).toBe(201);
+      expect((await createRun(adminToken, service.id)).status).toBe(201);
+      expect((await createRun(managerToken, service.id)).status).toBe(201);
+      expect((await createRun(analystToken, service.id)).status).toBe(403);
+      expect((await createRun(viewerToken, service.id)).status).toBe(403);
+      expect((await createRun(owner.token, foreignService.id)).status).toBe(404);
+
+      for (const token of [owner.token, adminToken, managerToken, analystToken, viewerToken]) {
+        const history = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${token}`);
+        expect(history.status).toBe(200);
+        expect(history.body.data).toHaveLength(3);
+      }
+      const foreignHistory = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${foreign.token}`);
+      expect(foreignHistory.status).toBe(200);
+      expect(foreignHistory.body.data).toHaveLength(0);
       const oversizedProbe = vi.spyOn(prisma.businessService, 'findMany').mockResolvedValue(
         Array.from({ length: 5001 }, (_, index) => ({ id: `oversized-${index}` })) as never,
       );
@@ -105,23 +120,7 @@ describe('scenario simulation tenant role matrix', () => {
       expect(oversized.body.error.code).toBe('SCENARIO_GRAPH_LIMIT_EXCEEDED');
       expect(oversizedProbe).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true }, take: 5001 }));
       expect(fullGraphReadSpies.every(spy => spy.mock.calls.length === 0)).toBe(true);
-      vi.restoreAllMocks();
 
-      expect((await createRun(owner.token, service.id)).status).toBe(201);
-      expect((await createRun(adminToken, service.id)).status).toBe(201);
-      expect((await createRun(managerToken, service.id)).status).toBe(201);
-      expect((await createRun(analystToken, service.id)).status).toBe(403);
-      expect((await createRun(viewerToken, service.id)).status).toBe(403);
-      expect((await createRun(owner.token, foreignService.id)).status).toBe(404);
-
-      for (const token of [owner.token, adminToken, managerToken, analystToken, viewerToken]) {
-        const history = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${token}`);
-        expect(history.status).toBe(200);
-        expect(history.body.data).toHaveLength(3);
-      }
-      const foreignHistory = await request(app).get('/api/v1/scenarios/runs').set('Authorization', `Bearer ${foreign.token}`);
-      expect(foreignHistory.status).toBe(200);
-      expect(foreignHistory.body.data).toHaveLength(0);
     } finally {
       vi.restoreAllMocks();
       const organizationIds = accounts.map(account => account.organizationId);

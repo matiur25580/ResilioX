@@ -52,7 +52,7 @@ Reviewed commit: _SHA_
 - [ ] Verify role authorization for scenario reads and writes, including negative tests.
 - [ ] Verify cross-tenant target and run-history access is denied without leaking resource existence.
 - [ ] Verify audit/run history immutability and tenant scoping.
-- [ ] Review graph input bounds, traversal ceiling, high-fan-out behavior and memory/CPU exposure.
+- [ ] Review graph input bounds (5,000 combined tenant graph records), HTTP 413 over-limit behavior, 500-node traversal ceiling, high-fan-out behavior and memory/CPU exposure.
 - [ ] Review input validation, error handling, logging and sensitive-data exposure.
 - [ ] Review benchmark assumptions and ensure synthetic measurements are not represented as production SLO evidence.
 - [ ] Record findings with severity, reproduction steps and remediation status.
@@ -69,6 +69,7 @@ Verified commit: `b40148e8f24df1c7e06d259cf2e4bf491afc837e`
 - [x] Latest-head CI: [run #280](https://github.com/matiur25580/ResilioX/actions/runs/47480006113) — successful on the verified commit above. API quality gates, dependency audit, Prisma validation, migrations, type check, tests, build, scenario benchmark, Chromium installation and authenticated browser workflows all completed successfully.
 - [x] Latest-head CodeQL: [run #190](https://github.com/matiur25580/ResilioX/actions/runs/47480006096) — successful TypeScript analysis.
 - [x] Authenticated browser evidence: latest-head Scenario Lab workflow passed; the workflow exercises navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
+- [x] API graph-size guard: sequential bounded reads enforce a 5,000-record aggregate limit; over-limit requests return HTTP 413 without persisting a partial simulation. The API regression test verifies early rejection and that later graph categories are not queried.
 - [x] Synthetic benchmark output captured from CI #278 on the preceding code commit; CI #280 reran the benchmark successfully on the latest documentation head. Node v22.23.5, Linux x64, 7 measured samples after 2 warmups; all cases returned 500 visited nodes.
 - [ ] Representative tenant-data benchmark with recorded environment and latency/memory measurements, if available; keep separate from synthetic CI measurements.
 - [ ] Manual accessibility/assistive-technology review and independent risk-owner/security review sign-offs.
