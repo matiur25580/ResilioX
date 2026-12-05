@@ -46,7 +46,7 @@ const cases = sizes.map((size) => {
   const retainedHeapBefore = process.memoryUsage().heapUsed;
   const timings = [];
   let visitedCount = 0;
-  let peakObservedHeapDelta = 0;
+  let postCalculationObservedHeapDelta = 0;
 
   for (let index = 0; index < samples; index += 1) {
     forceGc();
@@ -55,7 +55,7 @@ const cases = sizes.map((size) => {
     const result = calculateScenarioImpact(input);
     timings.push(performance.now() - started);
     const heapAfterRun = process.memoryUsage().heapUsed;
-    peakObservedHeapDelta = Math.max(peakObservedHeapDelta, heapAfterRun - heapBeforeRun);
+    postCalculationObservedHeapDelta = Math.max(postCalculationObservedHeapDelta, heapAfterRun - heapBeforeRun);
     visitedCount = result.affectedNodes.length;
     if (visitedCount !== Math.min(size + 1, 500)) {
       throw new Error(`Unexpected traversal count for ${size} edges: ${visitedCount}`);
@@ -72,7 +72,7 @@ const cases = sizes.map((size) => {
     visitedPerRun: visitedCount,
     medianMs: Number(percentile(timings, 0.5).toFixed(2)),
     p95Ms: Number(percentile(timings, 0.95).toFixed(2)),
-    peakObservedHeapDeltaMb: Number((peakObservedHeapDelta / 1024 / 1024).toFixed(2)),
+    postCalculationObservedHeapDeltaMb: Number((postCalculationObservedHeapDelta / 1024 / 1024).toFixed(2)),
     retainedHeapDeltaAfterGcMb: Number(((retainedHeapAfter - retainedHeapBefore) / 1024 / 1024).toFixed(2)),
   };
 });
