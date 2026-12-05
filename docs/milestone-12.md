@@ -38,3 +38,17 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 - Manual accessibility/assistive-technology review and independent risk-owner/code-security review remain release gates.
 - CI must validate Prisma, run all tests, type-check, build, run dependency audit and CodeQL on the final PR head.
 - This milestone does not claim production readiness, predictive accuracy, regulatory compliance or live recovery capability.
+
+## Initial synthetic benchmark evidence
+
+An initial CI benchmark completed successfully on implementation commit `1e1647ea090ec1a75d67eeb09519e15fa12a286b` in run [CI #255](https://github.com/matiur25580/ResilioX/actions/runs/47475976644). Environment: Node `v22.23.5`, Linux x64; seven measured samples per case after two warmups.
+
+| Verified dependency edges | Input nodes | Visited per run | Median runtime | p95 runtime | Process heap delta |
+|---:|---:|---:|---:|---:|---:|
+| 1,000 | 1,001 | 500 | 1.96 ms | 2.53 ms | 0.31 MB |
+| 10,000 | 10,001 | 500 | 8.94 ms | 12.93 ms | 1.18 MB |
+| 50,000 | 50,001 | 500 | 30.15 ms | 35.96 ms | 45.58 MB |
+
+All three cases returned exactly 500 visited nodes and passed the benchmark's traversal-cap assertion. CI #255 was later cancelled after the benchmark and Chromium installation steps completed, when a newer commit superseded that run; the authenticated browser workflows were not completed in that run. The current PR head has its own CI run and must pass independently.
+
+The heap delta is a simple before/after `heapUsed` observation across repeated calls, not peak resident memory, retained heap after garbage collection, or an allocation profile. The graph is synthetic and high-fan-out; these measurements do not establish representative tenant workload performance, concurrency capacity, production SLOs or a universal performance guarantee.
