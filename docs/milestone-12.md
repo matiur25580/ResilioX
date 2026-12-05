@@ -35,7 +35,7 @@ Creation body: templateId, rootType, rootId, severity (DEGRADED or UNAVAILABLE),
 - Unit tests cover verified-edge propagation, non-verified-edge exclusion, deterministic output, criticality prioritization and input bounds.
 - API integration coverage now exercises OWNER, ADMIN, RESILIENCE_MANAGER, ANALYST and VIEWER permissions, cross-tenant target rejection and tenant-scoped run history.
 - The authenticated Chromium browser workflow exercises navigation, tenant target selection, simulation submission, impact results, run history, accessible form labels and a narrow mobile viewport.
-- CI runs a repeatable synthetic graph benchmark at 1k/10k/50k edges; review its recorded runtime and memory output on the final head. Representative tenant-data benchmarks and capacity/SLO acceptance remain release gates.
+- CI runs a repeatable in-memory graph benchmark at 1k/10k/50k edges and a PostgreSQL-backed synthetic tenant-fixture benchmark at the exact 5,000-record API graph boundary. The database benchmark exercises root validation plus all seven bounded reads under RepeatableRead and reports transaction/per-query median and p95 timings with memory observations. Representative customer tenant-data benchmarks and capacity/SLO acceptance remain release gates.
 - Manual accessibility/assistive-technology review and independent risk-owner/code-security review remain release gates.
 - CI must validate Prisma, run all tests, type-check, build, run dependency audit and CodeQL on the final PR head.
 - This milestone does not claim production readiness, predictive accuracy, regulatory compliance or live recovery capability.
@@ -100,3 +100,10 @@ Commit `018a964bbb2349bee26ffee051ab0286614faa35` adds a deterministic integrati
 
 - [CI #291](https://github.com/matiur25580/ResilioX/actions/runs/47492039700) — successful; API tests, type check, build, benchmark and authenticated supplier/Scenario Lab browser workflows passed.
 - [CodeQL #202](https://github.com/matiur25580/ResilioX/actions/runs/47492039703) — successful TypeScript analysis.
+
+
+## PostgreSQL-backed synthetic graph-loading benchmark
+
+The CI workflow provisions a disposable PostgreSQL 17 service, applies the repository migrations, and runs `npm run benchmark:scenario:db`. The benchmark creates an isolated tenant fixture with exactly 5,000 records: 1,200 business services, 1,000 business processes, 1,000 applications, 500 technology assets, 500 suppliers, 500 VERIFIED dependencies and 300 APPROVED continuity plans. It runs the same root-target lookup and seven bounded graph queries as the scenario API, in a PostgreSQL `RepeatableRead` transaction, with two warmups and seven measured samples. Output includes fixture seed time, transaction median/p95, per-query median/p95 and post-transaction heap observations. Fixture records are removed in a `finally` cleanup path.
+
+This is database-backed synthetic CI evidence at the configured API boundary, not representative customer tenant data, an end-to-end HTTP benchmark, concurrency-capacity evidence, a production SLO or peak RSS/allocation profiling. A representative customer-data benchmark remains a release gate when suitable data and workload become available.

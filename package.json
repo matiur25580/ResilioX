@@ -20,7 +20,8 @@
     "dev:web": "npm run dev --workspace @continuitygrid/web",
     "build:web": "npm run build --workspace @continuitygrid/web",
     "capture:showcase": "node scripts/capture-showcase.mjs",
-    "benchmark:scenario": "node --expose-gc scripts/benchmark-scenario-simulation.mjs"
+    "benchmark:scenario": "node --expose-gc scripts/benchmark-scenario-simulation.mjs",
+    "benchmark:scenario:db": "node --expose-gc scripts/benchmark-scenario-db-loading.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

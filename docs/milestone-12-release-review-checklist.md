@@ -71,7 +71,8 @@ Verified implementation commit: `7a3055bf4e043fd17980d20e397debd64b32c25d`
 - [x] Authenticated browser evidence: latest-head Scenario Lab workflow passed; the workflow exercises navigation, tenant target selection, simulation, impact results, run history, accessible labels and mobile layout.
 - [x] API graph-size guard: sequential bounded reads enforce a 5,000-record aggregate limit; over-limit requests return HTTP 413 without persisting a partial simulation. The API regression test verifies early rejection and that later graph categories are not queried.
 - [x] Synthetic benchmark output captured from CI #278 on the preceding code commit; CI #280 reran the benchmark successfully on the latest documentation head. Node v22.23.5, Linux x64, 7 measured samples after 2 warmups; all cases returned 500 visited nodes.
-- [ ] Representative tenant-data benchmark with recorded environment and latency/memory measurements, if available; keep separate from synthetic CI measurements.
+- [ ] Representative customer tenant-data benchmark with recorded environment and latency/memory measurements, if available; keep separate from synthetic CI measurements.
+- [x] PostgreSQL-backed synthetic tenant-fixture benchmark at the exact 5,000-record boundary; measures the same eight read queries (root validation plus seven bounded graph reads) inside RepeatableRead transactions. This is database-backed synthetic evidence, not representative customer data.
 - [ ] Manual accessibility/assistive-technology review and independent risk-owner/security review sign-offs.
 
 ### Final-head synthetic benchmark — CI #278
@@ -107,3 +108,10 @@ Decision: _Hold / Approve for next release stage_
 Open blockers and accepted risks: _List explicitly._
 
 **Release rule:** Keep the pull request in Draft and do not merge until final-head CI and CodeQL pass, required human reviews are recorded, and all blocking findings are resolved or formally accepted by the responsible owner.
+
+
+### PostgreSQL-backed synthetic graph-loading benchmark
+
+The CI workflow runs `npm run benchmark:scenario:db` against its disposable PostgreSQL 17 service after migrations. The script creates an isolated synthetic tenant with exactly 5,000 graph records across business services, processes, applications, technology assets, suppliers, VERIFIED dependencies and APPROVED continuity plans. It executes root validation and the seven bounded graph reads used by the scenario endpoint inside PostgreSQL `RepeatableRead` transactions, with two warmups and seven measured samples. It records fixture seed time, transaction median/p95, per-query median/p95 and process heap observations, then removes the fixture in a `finally` cleanup block.
+
+This improves on the in-memory-only benchmark by exercising the database-backed query path at the graph-size boundary. It remains synthetic CI evidence: it is not representative customer tenant data, an end-to-end HTTP benchmark, a concurrency-capacity test, a production SLO or a peak-RSS/allocation profile. The customer-data benchmark gate remains open until a representative dataset and workload are available.

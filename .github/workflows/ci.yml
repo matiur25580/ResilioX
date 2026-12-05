@@ -64,6 +64,8 @@ jobs:
         run: npm run build
       - name: Benchmark scenario simulation graph sizes
         run: npm run benchmark:scenario
+      - name: Benchmark PostgreSQL scenario graph loading at the 5,000-record boundary
+        run: npm run benchmark:scenario:db
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
       - name: Run authenticated supplier and Scenario Lab browser workflows
