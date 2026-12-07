@@ -268,9 +268,9 @@ model Organization {
   recoveryRunbooks RecoveryRunbook[]
   recoverySimulations RecoverySimulation[]
 
-  governanceEvidence GovernanceEvidence[];
-  governancePolicies GovernancePolicy[];
-  policyEvidenceLinks PolicyEvidenceLink[];
+  governanceEvidence GovernanceEvidence[]
+  governancePolicies GovernancePolicy[]
+  policyEvidenceLinks PolicyEvidenceLink[]
   @@index([status])
   @@map("organizations")
 }
@@ -292,12 +292,12 @@ model User {
   recoveryApprovals RecoveryRunbook[] @relation("RecoveryRunbookApprover")
   recoveryRunbooksAuthored RecoveryRunbook[] @relation("RecoveryRunbookAuthor")
 
-  governanceEvidenceCreated GovernanceEvidence[] @relation("GovernanceEvidenceCreator");
-  governanceEvidenceReviewed GovernanceEvidence[] @relation("GovernanceEvidenceReviewer");
-  governancePoliciesOwned GovernancePolicy[] @relation("GovernancePolicyOwner");
-  governancePoliciesSubmitted GovernancePolicy[] @relation("GovernancePolicySubmitter");
-  governancePoliciesApproved GovernancePolicy[] @relation("GovernancePolicyApprover");
-  policyEvidenceLinksCreated PolicyEvidenceLink[];
+  governanceEvidenceCreated GovernanceEvidence[] @relation("GovernanceEvidenceCreator")
+  governanceEvidenceReviewed GovernanceEvidence[] @relation("GovernanceEvidenceReviewer")
+  governancePoliciesOwned GovernancePolicy[] @relation("GovernancePolicyOwner")
+  governancePoliciesSubmitted GovernancePolicy[] @relation("GovernancePolicySubmitter")
+  governancePoliciesApproved GovernancePolicy[] @relation("GovernancePolicyApprover")
+  policyEvidenceLinksCreated PolicyEvidenceLink[]
   @@index([displayName])
   @@map("users")
 }
