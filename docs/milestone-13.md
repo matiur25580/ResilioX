@@ -47,5 +47,6 @@ All routes are under /api/v1/governance:
 - API integration tests cover evidence submission, maker-checker review, policy approval, evidence mapping, audit role access and tenant isolation.
 - Final CI must validate/generate Prisma, apply migrations, type-check, run tests, build and run the production dependency audit.
 - CodeQL must pass on the final PR head.
-- Browser workflow, manual assistive-technology review, retention operations testing and independent governance/risk-owner review remain release gates.
+- Automated Chromium workflow covers evidence/policy creation, submission, maker-checker denial, independent review/approval, evidence linking, audit history, accessible labels and mobile layout.
+- Manual assistive-technology review, controlled audit-maintenance role provisioning/retention rehearsal and independent governance/risk-owner review remain release gates.
 - This milestone does not claim regulatory compliance or production readiness.
