@@ -108,7 +108,7 @@ try {
   await ownerPage.getByRole('button', { name: 'Create evidence reference' }).click();
   await ownerPage.getByText(evidenceTitle, { exact: true }).waitFor();
   await ownerPage.getByRole('button', { name: 'Submit for review' }).click();
-  await ownerPage.getByText('SUBMITTED').waitFor();
+  await ownerPage.getByText('SUBMITTED', { exact: true }).waitFor();
 
   await ownerPage.getByLabel('Policy / control name').fill(policyName);
   await ownerPage.getByLabel('Framework').fill('ISO 22301');
@@ -117,7 +117,7 @@ try {
   await ownerPage.getByRole('button', { name: 'Create policy record' }).click();
   await ownerPage.getByText(policyName, { exact: true }).waitFor();
   await ownerPage.getByRole('button', { name: 'Submit policy' }).click();
-  await ownerPage.getByText('IN_REVIEW').waitFor();
+  await ownerPage.getByText('IN_REVIEW', { exact: true }).waitFor();
 
   await ownerPage.getByRole('button', { name: 'Verify evidence' }).click();
   await ownerPage.getByRole('alert').getByText(/creator cannot review their own evidence/i).waitFor();
@@ -126,11 +126,11 @@ try {
 
   await signIn(reviewerPage, reviewer, owner.organizationSlug);
   await reviewerPage.getByRole('button', { name: 'Verify evidence' }).click();
-  await reviewerPage.getByText('VERIFIED').waitFor();
+  await reviewerPage.getByText('VERIFIED', { exact: true }).waitFor();
   await reviewerPage.getByRole('button', { name: 'Approve policy' }).click();
-  await reviewerPage.getByText('ACTIVE').waitFor();
+  await reviewerPage.getByText('ACTIVE', { exact: true }).waitFor();
   await reviewerPage.getByLabel('Link verified evidence').selectOption({ label: evidenceTitle });
-  await reviewerPage.getByText('governance.policy_evidence.linked').waitFor();
+  await reviewerPage.getByText('governance.policy_evidence.linked', { exact: true }).waitFor();
 
   const auditRows = await reviewerPage.locator('.governance-audit tbody tr').allTextContents();
   assert.ok(auditRows.some(row => row.includes('governance.evidence.reviewed')));
