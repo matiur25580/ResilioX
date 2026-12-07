@@ -67,7 +67,7 @@ describe('supplier tenant isolation integration', () => {
       if (supplierId) await prisma.supplier.deleteMany({ where: { id: supplierId } });
       for (const tenant of tenants) {
         await prisma.refreshSession.deleteMany({ where: { userId: tenant.userId } });
-        await prisma.auditEvent.deleteMany({ where: { organizationId: tenant.organizationId } });
+        // Audit rows are immutable; tenant deletion performs the permitted FK-only anonymization.
         await prisma.membership.deleteMany({ where: { organizationId: tenant.organizationId } });
         await prisma.organization.deleteMany({ where: { id: tenant.organizationId } });
         await prisma.user.deleteMany({ where: { id: tenant.userId } });
