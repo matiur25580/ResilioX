@@ -79,3 +79,4 @@ jobs:
           nohup npm run preview --workspace @continuitygrid/web -- --host 127.0.0.1 > /tmp/resiliox-web.log 2>&1 &
           node scripts/e2e-supplier-workflow.mjs
           node scripts/e2e-scenario-workflow.mjs
+          node scripts/e2e-governance-workflow.mjs
