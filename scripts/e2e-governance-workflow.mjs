@@ -53,7 +53,12 @@ async function signIn(page, credentials, organizationSlug) {
   await page.getByLabel('Password').fill(credentials.password);
   await page.getByLabel('Organization workspace').fill(organizationSlug);
   await page.getByRole('button', { name: /Sign in securely/ }).click();
-  await page.getByRole('button', { name: 'Governance' }).waitFor({ state: 'visible' });
+  try {
+    await page.getByRole('button', { name: 'Governance' }).waitFor({ state: 'visible', timeout: 10000 });
+  } catch {
+    const formError = await page.locator('.form-error').textContent().catch(() => 'No form error was rendered.');
+    throw new Error(`Browser login did not reach the workspace for ${credentials.email}: ${formError}`);
+  }
   await page.getByRole('button', { name: 'Governance' }).click();
   await page.getByRole('heading', { name: 'Governance & evidence' }).waitFor();
   await page.getByRole('heading', { name: 'Evidence register' }).waitFor();
@@ -76,6 +81,15 @@ try {
       joinedAt: new Date(),
     },
   });
+  const reviewerLogin = await fetch(`${apiBase}/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: reviewer.email, password: reviewer.password, organizationSlug: owner.organizationSlug }),
+  });
+  if (!reviewerLogin.ok) throw new Error(`Reviewer membership login preflight failed (${reviewerLogin.status}): ${await reviewerLogin.text()}`);
+  const reviewerSession = await reviewerLogin.json();
+  const reviewerIdentity = await fetch(`${apiBase}/auth/me`, { headers: { authorization: `Bearer ${reviewerSession.data.accessToken}` } });
+  if (!reviewerIdentity.ok) throw new Error(`Reviewer identity preflight failed (${reviewerIdentity.status}): ${await reviewerIdentity.text()}`);
 
   browser = await chromium.launch({ headless: true });
   const ownerContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
