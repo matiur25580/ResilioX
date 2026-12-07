@@ -8,7 +8,7 @@ ResilioX is a multi-tenant resilience workspace that connects business services,
 3. **How will we respond?** Maintain approved recovery strategies, procedures and communications.
 4. **Can we prove readiness?** Schedule exercises, record outcomes and close accountable remediation actions.
 
-> **Project status (22 November 2026):** Milestones 01–08 are merged to `main`; Milestone 08 PR #11 passed GitHub Actions CI. Milestone 09 incident command and response workflows are merged to `main` in PR #12; API quality gates passed. No production deployment is claimed. Capabilities described as planned are not yet implemented. Seeded records are fictional demo data, not live telemetry.
+> **Project status (7 December 2026):** Milestones 01–12 are integrated into `main`, including disaster-recovery orchestration (M10), third-party resilience (M11) and scenario simulation (M12). Milestone 13 governance, evidence and audit is under integration review in a dedicated PR. CI and security validation must pass on the final integration head; remaining operational release gates are documented in `docs/milestone-13.md`. No production deployment or regulatory certification is claimed. Seeded records are fictional demo data, not live telemetry.
 
 ---
 
@@ -17,7 +17,7 @@ ResilioX is a multi-tenant resilience workspace that connects business services,
 - [Product vision](#product-vision)
 - [Why this project is different](#why-this-project-is-different)
 - [Capabilities](#capabilities)
-- [Dashboard showcase — 12 views](#dashboard-showcase--12-views)
+- [Dashboard showcase — 13 views](#dashboard-showcase--12-views)
 - [Enterprise relevance and framework alignment](#enterprise-relevance-and-framework-alignment)
 - [Architecture](#architecture)
 - [Technology stack](#technology-stack)
