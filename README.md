@@ -8,7 +8,7 @@ ResilioX is a multi-tenant resilience workspace that connects business services,
 3. **How will we respond?** Maintain approved recovery strategies, procedures and communications.
 4. **Can we prove readiness?** Schedule exercises, record outcomes and close accountable remediation actions.
 
-> **Project status (22 November 2026):** Milestones 01–08 are merged to `main`; Milestone 08 PR #11 passed GitHub Actions CI. Milestone 09 incident command and response workflows are merged to `main` in PR #12; API quality gates passed. No production deployment is claimed. Capabilities described as planned are not yet implemented. Seeded records are fictional demo data, not live telemetry.
+> **Project status (22 November 2026):** Milestones 01–12 are integrated into `main`, including third-party resilience (PR #29) and scenario simulation (PR #30). Milestone 13 governance and evidence is in review; final-head CI and independent release gates remain pending. No production deployment is claimed. Capabilities described as planned are not yet implemented. Seeded records are fictional demo data, not live telemetry.
 
 ---
 
@@ -72,7 +72,7 @@ ResilioX brings those records into a shared service-centric model. It emphasizes
 | Disaster recovery | Orchestrated runbooks and gated execution | Planned |
 | Third-party resilience | Supplier assessments and concentration analytics | Planned |
 | Scenario simulation | Four template-driven, tenant-scoped planning scenarios; verified-edge impact propagation; explainable service prioritization; versioned run history | Implemented on integration branch; draft PR #30 pending validation |
-| Governance & reporting | Evidence register, policy mapping and exportable executive reports | Planned |
+| Governance & audit | Tenant-scoped evidence register, independent review, policy/control mapping and append-only audit history | Implemented on Milestone 13 integration branch; validation pending |
 | Notifications & collaboration | Delivery preferences and real-time collaboration | Planned |
 
 ## Dashboard showcase — 12 views

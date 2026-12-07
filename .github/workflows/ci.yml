@@ -22,6 +22,7 @@ jobs:
     env:
       NODE_ENV: test
       AUTH_TOKEN_SECRET: ci-only-test-secret-do-not-use-in-production-32chars
+      AUTH_RATE_LIMIT_MAX: 100
       DATABASE_URL: postgresql://continuitygrid:continuitygrid_dev@localhost:5432/continuitygrid?schema=public
     services:
       postgres:
@@ -72,6 +73,7 @@ jobs:
         env:
           NODE_ENV: test
           AUTH_TOKEN_SECRET: ci-only-test-secret-do-not-use-in-production-32chars
+          AUTH_RATE_LIMIT_MAX: 100
           DATABASE_URL: postgresql://continuitygrid:continuitygrid_dev@localhost:5432/continuitygrid?schema=public
           CORS_ORIGIN: http://127.0.0.1:4173
         run: |
@@ -79,3 +81,4 @@ jobs:
           nohup npm run preview --workspace @continuitygrid/web -- --host 127.0.0.1 > /tmp/resiliox-web.log 2>&1 &
           node scripts/e2e-supplier-workflow.mjs
           node scripts/e2e-scenario-workflow.mjs
+          node scripts/e2e-governance-workflow.mjs

@@ -212,7 +212,7 @@ describe('scenario simulation tenant role matrix', () => {
       vi.restoreAllMocks();
       const organizationIds = accounts.map(account => account.organizationId);
       const userIds = accounts.map(account => account.userId);
-      await prisma.auditEvent.deleteMany({ where: { organizationId: { in: organizationIds } } });
+      // Audit history is immutable; organization deletion only anonymizes its FK references.
       await prisma.businessService.deleteMany({ where: { id: { in: serviceIds } } });
       await prisma.refreshSession.deleteMany({ where: { userId: { in: userIds } } });
       await prisma.membership.deleteMany({ where: { organizationId: { in: organizationIds } } });

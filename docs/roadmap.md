@@ -169,7 +169,11 @@ Detailed design: [Milestone 09 specification](milestone-09.md).
 - Same inputs and model version produce repeatable results.
 - Output includes assumptions, affected paths and limitations.
 
-## 13 — Governance, evidence and audit
+## 13 — Governance, evidence and audit — implementation in review ([specification](milestone-13.md))
+**Delivered in this increment:** tenant-scoped evidence register, maker-checker evidence review, framework/control policy register, independent policy approval, verified evidence mapping, filtered audit history and database-enforced append-only audit events.
+
+**Release gates:** final-head CI and CodeQL, governance browser workflow, manual accessibility review, audit-maintenance role provisioning and retention testing, and independent governance/risk-owner review.
+
 **Deliverables**
 - Append-only audit event model for critical actions.
 - Evidence register, approvals and policy mapping.
