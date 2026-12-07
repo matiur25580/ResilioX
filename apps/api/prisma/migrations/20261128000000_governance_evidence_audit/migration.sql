@@ -75,7 +75,7 @@ CREATE UNIQUE INDEX "policy_evidence_links_policy_id_evidence_id_key" ON "policy
 CREATE INDEX "policy_evidence_links_organization_id_evidence_id_idx" ON "policy_evidence_links"("organization_id", "evidence_id");
 
 -- Prevent mutation of the audit ledger through ordinary application connections.
--- A separately controlled maintenance session may set app.audit_maintenance='on' for retention operations.
+-- Only the separately provisioned continuitygrid_audit_maintenance database role may perform retention operations.
 CREATE OR REPLACE FUNCTION prevent_audit_event_mutation() RETURNS trigger AS $$
 BEGIN
   -- Permit only FK-driven anonymization when a referenced organization/user is removed.
