@@ -169,7 +169,14 @@ Detailed design: [Milestone 09 specification](milestone-09.md).
 - Same inputs and model version produce repeatable results.
 - Output includes assumptions, affected paths and limitations.
 
-## 13 — Governance, evidence and audit
+## 13 — Governance, evidence and audit — integration in progress
+
+Detailed design: [Milestone 13 specification](milestone-13.md).
+
+**Delivered in the integration branch:** tenant-scoped evidence references and lifecycle, independent evidence verification, policy/control register with maker-checker approval, verified evidence mapping, filtered and redacted audit history, and a PostgreSQL append-only audit trigger. Evidence binaries are not uploaded or independently verified by this service.
+
+**Acceptance and release gates:** final-head Prisma migration validation, API tests, production build, dependency audit, CodeQL, governance browser workflow, assistive-technology review, audit-maintenance role provisioning and retention-operations testing, plus independent governance/risk-owner review.
+
 **Deliverables**
 - Append-only audit event model for critical actions.
 - Evidence register, approvals and policy mapping.
