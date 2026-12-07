@@ -106,7 +106,7 @@ try {
   await ownerPage.getByLabel('Reference URL').fill('https://evidence.example.test/assurance.pdf');
   await ownerPage.getByLabel('Description (optional)').fill('Browser-tested external evidence reference; no file upload is performed.');
   await ownerPage.getByRole('button', { name: 'Create evidence reference' }).click();
-  await ownerPage.getByText(evidenceTitle).waitFor();
+  await ownerPage.getByText(evidenceTitle, { exact: true }).waitFor();
   await ownerPage.getByRole('button', { name: 'Submit for review' }).click();
   await ownerPage.getByText('SUBMITTED').waitFor();
 
@@ -115,7 +115,7 @@ try {
   await ownerPage.getByLabel('Control reference').fill('8.4.2');
   await ownerPage.getByLabel('Requirement description').fill('The organization reviews access control evidence before activating this resilience policy.');
   await ownerPage.getByRole('button', { name: 'Create policy record' }).click();
-  await ownerPage.getByText(policyName).waitFor();
+  await ownerPage.getByText(policyName, { exact: true }).waitFor();
   await ownerPage.getByRole('button', { name: 'Submit policy' }).click();
   await ownerPage.getByText('IN_REVIEW').waitFor();
 
