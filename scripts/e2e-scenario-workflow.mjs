@@ -106,7 +106,7 @@ try {
   await browser?.close();
   if (serviceId) await prisma.businessService.deleteMany({ where: { id: serviceId } });
   if (organizationId) {
-    await prisma.auditEvent.deleteMany({ where: { organizationId } });
+    // Audit history is immutable; tenant deletion anonymizes only its foreign-key references.
     await prisma.refreshSession.deleteMany({ where: { organizationId } });
     await prisma.membership.deleteMany({ where: { organizationId } });
     await prisma.organization.deleteMany({ where: { id: organizationId } });
