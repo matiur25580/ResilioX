@@ -10,7 +10,7 @@ import { AppError } from '../middleware/error-handler.js';
 import { requireAuth } from '../middleware/auth.js';
 
 export const authRouter = Router();
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: { code: 'AUTH_RATE_LIMITED', message: 'Too many authentication attempts. Try again later.' } } });
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.AUTH_RATE_LIMIT_MAX, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: { code: 'AUTH_RATE_LIMITED', message: 'Too many authentication attempts. Try again later.' } } });
 const registerSchema = z.object({
   email: z.string().email().max(254).transform(v => v.trim().toLowerCase()),
   password: z.string().min(12).max(128),
