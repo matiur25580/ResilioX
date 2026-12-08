@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     branches: [main, milestone-03-identity, milestone-04-command-center, milestone-05-business-impact-analysis, milestone-06-dependency-intelligence]
 
 permissions:

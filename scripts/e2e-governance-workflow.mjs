@@ -1,11 +1,18 @@
+import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 const apiBase = process.env.E2E_API_BASE_URL ?? 'http://127.0.0.1:4000/api/v1';
 const webBase = process.env.E2E_WEB_BASE_URL ?? 'http://127.0.0.1:4173';
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL must be configured before running the governance browser workflow.');
+}
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const owner = {
   email: `governance-owner-${suffix}@example.test`,

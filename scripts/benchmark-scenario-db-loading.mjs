@@ -1,8 +1,16 @@
+import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL must be configured before running the database benchmark.');
+}
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
 const forceGc = () => {
   if (typeof global.gc !== 'function') {
     throw new Error('Run this benchmark with --expose-gc.');
